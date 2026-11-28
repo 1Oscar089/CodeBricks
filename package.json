@@ -1,12 +1,14 @@
 {
   "name": "@1oscar089/codebricks",
-  "version": "1.0.2-beta.3",
+  "version": "1.0.2-beta.4",
   "description": "Librería de componentes y utilidades",
   "type": "module",
   "main": "./dist/codebricks.umd.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -31,7 +33,10 @@
     "build": "vite build && vite build --config vite.umd.config.js && cp src/index.d.ts dist/ && mkdir -p dist/components dist/utils && cp src/components/index.d.ts dist/components/ && cp src/utils/index.d.ts dist/utils/",
     "preview": "vite preview"
   },
-  "keywords": ["education", "ui"],
+  "keywords": [
+    "education",
+    "ui"
+  ],
   "author": "Oscar",
   "license": "MIT",
   "devDependencies": {
