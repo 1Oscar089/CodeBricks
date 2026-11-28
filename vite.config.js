@@ -4,17 +4,23 @@ import { resolve } from 'path';
 export default defineConfig({
   build: {
     lib: {
-      // Usamos import.meta.dirname en lugar de __dirname
-      entry: resolve(import.meta.dirname, 'src/index.js'),
-      name: 'CodeBricks',
-      fileName: (format) => {
-        if (format === 'es') return 'codebricks.js';
-        if (format === 'umd') return 'codebricks.umd.js';
-        return `codebricks.${format}.js`;
+      entry: {
+        index: resolve(import.meta.dirname, 'src/index.js'),
+        'components/index': resolve(import.meta.dirname, 'src/components/index.js'),
+        'utils/index': resolve(import.meta.dirname, 'src/utils/index.js'),
       },
-      formats: ['es', 'umd'],
+      formats: ['es'],
+      fileName: (format, entryName) => `${entryName}.js`,
     },
-    rollupOptions: {},
+    rollupOptions: {
+      output: {
+        assetFileNames: (assetInfo) => {
+          if (assetInfo.name && assetInfo.name.endsWith('.css')) return 'codebricks.css';
+          return assetInfo.name;
+        },
+      },
+    },
     cssCodeSplit: false,
+    emptyOutDir: true,
   },
 });

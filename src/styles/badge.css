@@ -1,0 +1,11 @@
+.mi-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+}
+.mi-badge--blue { background-color: var(--cb-primary); }
+.mi-badge--green { background-color: var(--cb-success); }
+.mi-badge--red { background-color: var(--cb-danger); }

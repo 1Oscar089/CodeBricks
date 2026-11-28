@@ -1,35 +1,38 @@
 {
   "name": "@1oscar089/codebricks",
-  "version": "1.0.2-beta.2",
-  "description": "Librería de componentes UI en Vanilla JS con Vite",
+  "version": "1.0.2-beta.3",
+  "description": "Librería de componentes y utilidades",
   "type": "module",
-  "files": [
-    "dist"
-  ],
-  "main": "./dist/codebricks.umd.cjs",
-  "module": "./dist/codebricks.js",
+  "main": "./dist/codebricks.umd.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
   "exports": {
     ".": {
-      "import": "./dist/codebricks.js",
-      "require": "./dist/codebricks.umd.cjs"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/codebricks.umd.js"
+    },
+    "./components": {
+      "types": "./dist/components/index.d.ts",
+      "import": "./dist/components/index.js"
+    },
+    "./utils": {
+      "types": "./dist/utils/index.d.ts",
+      "import": "./dist/utils/index.js"
     },
     "./style.css": "./dist/codebricks.css",
     "./codebricks.css": "./dist/codebricks.css"
   },
-  "unpkg": "./dist/codebricks.umd.cjs",
-  "jsdelivr": "./dist/codebricks.umd.cjs",
+  "unpkg": "./dist/codebricks.umd.js",
+  "jsdelivr": "./dist/codebricks.umd.js",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --config vite.umd.config.js && cp src/index.d.ts dist/ && mkdir -p dist/components dist/utils && cp src/components/index.d.ts dist/components/ && cp src/utils/index.d.ts dist/utils/",
     "preview": "vite preview"
   },
-  "keywords": [
-    "vanilla",
-    "ui",
-    "codebricks",
-    "componentes"
-  ],
-  "author": "Tu Nombre",
+  "keywords": ["education", "ui"],
+  "author": "Oscar",
   "license": "MIT",
   "devDependencies": {
     "vite": "^7.0.0"
