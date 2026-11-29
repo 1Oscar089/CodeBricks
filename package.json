@@ -1,6 +1,6 @@
 {
   "name": "@1oscar089/codebricks",
-  "version": "1.0.2-beta.4",
+  "version": "1.0.2-beta.5",
   "description": "Librería de componentes y utilidades",
   "type": "module",
   "main": "./dist/codebricks.umd.js",
