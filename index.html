@@ -1,22 +1,84 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Demo - Mi Librería</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeBricks - Entorno Local (CSS Separado)</title>
+  
+  <!-- 1. Enlazamos el CSS manualmente, igual que lo haría un usuario -->
+  <!-- Vite nos permite apuntar a la carpeta src directamente en desarrollo -->
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/badge.css">
+  <link rel="stylesheet" href="/src/styles/card.css">
+  
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #f9fafb;
+      padding: 2rem;
+      color: #1f2937;
+    }
+    .contenedor-pruebas {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .seccion {
+      background: white;
+      padding: 2rem;
+      border-radius: 1rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    h2 { margin-top: 0; font-size: 1.25rem; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.5rem; }
+    .flex-badges { display: flex; gap: 1rem; margin-top: 1rem; }
+  </style>
 </head>
 <body>
-  <h1>Demo de mi librería</h1>
-  <div id="app"></div>
 
+  <div class="contenedor-pruebas">
+    <h1>🛠️ Pruebas Locales (CSS Separado)</h1>
+
+    <div class="seccion">
+      <h2>1. Insignias (Badges)</h2>
+      <div class="flex-badges" id="prueba-badges"></div>
+    </div>
+
+    <div class="seccion">
+      <h2>2. Tarjeta de Perfil</h2>
+      <div id="prueba-tarjeta"></div>
+    </div>
+
+    <div class="seccion">
+      <h2>3. Formateo de Fechas</h2>
+      <ul id="prueba-fechas" style="line-height: 1.8;"></ul>
+    </div>
+  </div>
+
+  <!-- 2. El JS sigue siendo un módulo, pero ya no inyecta el CSS -->
   <script type="module">
-    import { createProfileCard } from '/src/index.js';
+    import { createBadge, createProfileCard, formatDate } from '/src/index.js';
 
-    document.getElementById('app').innerHTML = createProfileCard({
+    document.getElementById('prueba-badges').innerHTML = `
+      ${createBadge('Lite', 'blue')}
+      ${createBadge('Pro', 'green')}
+      ${createBadge('Trial', 'red')}
+    `;
+
+    document.getElementById('prueba-tarjeta').innerHTML = createProfileCard({
       name: 'Oscar Mejía',
-      role: 'Profesor de Matemática',
-      badge: 'Pro',
+      role: 'Creador de CodeBricks',
+      badge: 'Local'
     });
+
+    const hoy = new Date("2026-12-25T00:00:00-06:00");
+    document.getElementById('prueba-fechas').innerHTML = `
+      <li> ${formatDate(hoy, 'short')}</li>
+      <li> ${formatDate(hoy, 'medium')}</li>
+      <li> ${formatDate(hoy, 'long')}</li>
+      <li>${formatDate(hoy, 'full')}</li>
+    `;
   </script>
 </body>
 </html>

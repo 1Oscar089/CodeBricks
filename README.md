@@ -1,109 +1,92 @@
 # 🧱 CodeBricks
 
-> Librería ligera de componentes UI en Vanilla JS, sin dependencias.
+> Una librería modular de componentes UI y utilidades diseñada para profesores, directores y desarrolladores. Ligera, rápida y sin dependencias.
 
 [![npm version](https://img.shields.io/npm/v/@1oscar089/codebricks.svg)](https://www.npmjs.com/package/@1oscar089/codebricks)
-[![npm downloads](https://img.shields.io/npm/dm/@1oscar089/codebricks.svg)](https://www.npmjs.com/package/@1oscar089/codebricks)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ## ✨ Características
 
-- ⚡ **Ultraligera**: menos de 1 KB minificada.
-- 🧩 **Vanilla JS**: sin dependencias ni frameworks.
-- 🎨 **CSS incluido**: estilos listos para usar.
-- 📦 **Múltiples formatos**: ESM, UMD, script directo y CDN.
-- 🔒 **Sin configuración**: instala y usa.
+- **Ultraligera:** Cero dependencias externas, construida con Vanilla JS.
+- **Modular:** Importa solo lo que necesitas.
+- **Universal:** Funciona con NPM y directamente en el navegador vía CDN.
+- **Tipado:** Incluye archivos de tipos para autocompletado en TypeScript.
+- **Educativa:** Herramientas pensadas para el aula y la administración escolar.
+
+---
 
 ## 📦 Instalación
 
-### npm
-
-```bash
+### Usando NPM
 npm install @1oscar089/codebricks
-```
 
-### CDN (jsDelivr)
+### Usando CDN
+Agrega la hoja de estilos en tu HTML:
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@latest/dist/codebricks.css">
 
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@1.0.0/dist/style.css">
-<script src="https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@1.0.0"></script>
-```
+Agrega el JavaScript global (expone window.CodeBricks):
+<script src="https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@latest"></script>
 
-### CDN (unpkg)
+---
 
-```html
-<link rel="stylesheet" href="https://unpkg.com/@1oscar089/codebricks@1.0.0/dist/style.css">
-<script src="https://unpkg.com/@1oscar089/codebricks@1.0.0"></script>
-```
+## 🚀 Uso Básico
 
-## 🚀 Uso
-
-### Con bundler (Vite, Webpack, etc.)
-
-```javascript
-import { createProfileCard, createBadge } from '@1oscar089/codebricks';
+import { createProfileCard, formatDate } from '@1oscar089/codebricks';
 import '@1oscar089/codebricks/style.css';
 
-document.getElementById('app').innerHTML = createProfileCard({
-  name: 'Ana García',
-  role: 'Frontend Developer',
-  badge: 'Pro',
-});
-```
+const card = createProfileCard({ name: 'Oscar', role: 'Director' });
+document.getElementById('app').innerHTML = card;
 
-### Con `<script>` (navegador)
+---
 
-```html
-<script src="https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@1.0.0"></script>
-<script>
-  document.body.innerHTML = CodeBricks.createProfileCard({
-    name: 'Ana García',
-    role: 'Frontend Developer',
-    badge: 'Pro',
-  });
-</script>
-```
+## 📚 Documentación de la API
 
-## 📚 API
+### 🧩 Componentes (UI)
+Importación: `import { ... } from '@1oscar089/codebricks/components'`
 
-### `createBadge(text, color?)`
+#### createBadge(text, color)
+Genera el HTML de una insignia de estado.
+- **text** (string): Texto de la insignia.
+- **color** (string): Opcional. Acepta 'blue', 'green' o 'red'. Por defecto es 'blue'.
+- **Retorna:** string (HTML).
 
-Crea una insignia (badge) con texto y color.
+Ejemplo:
+createBadge('Nuevo', 'green');
 
-| Parámetro | Tipo | Por defecto | Descripción |
-|---|---|---|---|
-| `text` | `string` | — | Texto de la insignia. |
-| `color` | `'blue' \| 'green' \| 'red'` | `'blue'` | Color de fondo. |
+#### createProfileCard(options)
+Genera una tarjeta de perfil para docentes o alumnos.
+- **options** (object):
+  - **name** (string): Nombre principal.
+  - **role** (string): Cargo o puesto.
+  - **badge** (string): Opcional. Texto de la insignia a mostrar.
+- **Retorna:** string (HTML).
 
-**Devuelve**: `string` con el HTML de la insignia.
+Ejemplo:
+createProfileCard({ name: 'Ana', role: 'Alumna', badge: '10/10' });
 
-```javascript
-CodeBricks.createBadge('Nuevo', 'green');
-// → <span class="mi-badge mi-badge--green">Nuevo</span>
-```
+---
 
-### `createProfileCard({ name, role, badge? })`
+### ⚙️ Utilidades (Lógica)
+Importación: `import { ... } from '@1oscar089/codebricks/utils'`
 
-Crea el HTML de una tarjeta de perfil.
+#### formatDate(date, format, locale)
+Formatea fechas usando el estándar nativo de internacionalización.
+- **date** (Date | string | number): Fecha a formatear.
+- **format** (string): Opcional. 'short', 'medium', 'long' o 'full'. Por defecto 'medium'.
+- **locale** (string): Opcional. Código de idioma. Por defecto 'es-ES'.
+- **Retorna:** string.
 
-| Parámetro | Tipo | Descripción |
-|---|---|---|
-| `name` | `string` | Nombre de la persona. |
-| `role` | `string` | Rol o puesto. |
-| `badge` | `string` (opcional) | Texto de la insignia. |
+Ejemplo:
+formatDate(new Date(), 'full');
 
-**Devuelve**: `string` con el HTML de la tarjeta.
+---
 
-## 🧪 Desarrollo local
+## 🛠️ Desarrollo Local
 
-```bash
-git clone https://github.com/1Oscar089/CodeBricks.git
-cd CodeBricks
-npm install
-npm run dev      # abre la demo en http://localhost:5173
-npm run build    # genera dist/
-```
+Clonar el repositorio: git clone git@github.com:1Oscar089/CodeBricks.git
+Instalar dependencias: npm install
+Iniciar servidor local: npm run dev
+Compilar para producción: npm run build
 
 ## 📄 Licencia
-
-[MIT](./LICENSE) © 2026 1Oscar089
+MIT © 2026 Oscar. Hecho con ❤️ para la comunidad educativa.

@@ -1,0 +1,56 @@
+En el js componente
+import '../styles/mi-componente.css'; // 1. Importa sus propios estilos
+
+/**
+ * ESQUELETO DE FUNCIÓN UI
+ * @param {object} options - Objeto con las opciones.
+ * @param {string} options.texto - El texto principal (Obligatorio).
+ * @param {string} [options.color='blue'] - Color del elemento (Opcional).
+ * @param {boolean} [options.deshabilitado=false] - Si está deshabilitado (Opcional).
+ * @returns {string} Retorna el HTML generado.
+ */
+export function crearMiComponente({ texto, color = 'blue', deshabilitado = false }) {
+  if (!texto) return ''; // Validación temprana
+
+  // Aquí va tu lógica (ej. cambiar clases si está deshabilitado)
+  const claseDeshabilitado = deshabilitado ? 'mi-componente--disabled' : '';
+  
+  // Retorna el HTML usando Template Strings
+  return `
+    <div class="mi-componente mi-componente--${color} ${claseDeshabilitado}">
+      ${texto}
+    </div>
+  `;
+}
+
+
+css
+/* 1. Bloque principal */
+.mi-componente {
+  display: flex;
+  padding: 1rem;
+  /* 2. Variables locales (opcional) */
+  --mi-color-fondo: #3b82f6;
+  background-color: var(--mi-color-fondo);
+}
+
+/* 3. Modificadores (variaciones) */
+.mi-componente--red { --mi-color-fondo: #ef4444; }
+.mi-componente--disabled { opacity: 0.5; pointer-events: none; }
+
+
+Esqueleto utilidad
+/**
+ * ESQUELETO DE FUNCIÓN UTILITARIA
+ * @param {string|number} valor - El valor a procesar.
+ * @param {boolean} [estricto=true] - Si debe ser estricto.
+ * @returns {string} El valor procesado.
+ */
+export function procesarDato(valor, estricto = true) {
+  if (valor === null || valor === undefined) return '';
+  
+  // Lógica de la utilidad
+  const resultado = estricto ? String(valor).trim() : String(valor);
+  
+  return resultado;
+}
