@@ -1,4 +1,4 @@
-export function formatDate(date, format = 'medium', locale = 'es-ES') {
+export function formatDate(date, format = 'medium', locale = 'es-SV') {
   if (!date) return '';
   const d = new Date(date);
   if (isNaN(d.getTime())) return 'Fecha inválida';

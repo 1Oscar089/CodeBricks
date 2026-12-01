@@ -1,5 +1,5 @@
 .mi-card {
-  border: 1px solid #e5e7eb;
+  border: 1px solid #7f7f7f;
   border-radius: 0.75rem;
   padding: 1.25rem;
   background: #fff;
@@ -7,4 +7,5 @@
   font-family: system-ui, sans-serif;
 }
 .mi-card__name { margin: 0 0 0.25rem; font-size: 1.125rem; }
+.mi-card h2 { margin-top: 0; font-size: 1.25rem; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.5rem; }
 .mi-card__role { margin: 0 0 0.75rem; color: #6b7280; font-size: 0.875rem; }

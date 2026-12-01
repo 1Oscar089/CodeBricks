@@ -27,6 +27,9 @@ Agrega la hoja de estilos en tu HTML:
 Agrega el JavaScript global (expone window.CodeBricks):
 <script src="https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@latest"></script>
 
+Para la Beta
+<script src="https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@'numero de beta 1.0.4-beta.1'/dist/codebricks.umd.js"></script>
+
 ---
 
 ## 🚀 Uso Básico

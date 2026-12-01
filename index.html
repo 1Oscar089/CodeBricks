@@ -11,29 +11,7 @@
   <link rel="stylesheet" href="/src/styles/badge.css">
   <link rel="stylesheet" href="/src/styles/card.css">
   
-  <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background-color: #f9fafb;
-      padding: 2rem;
-      color: #1f2937;
-    }
-    .contenedor-pruebas {
-      display: flex;
-      flex-direction: column;
-      gap: 2rem;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-    .seccion {
-      background: white;
-      padding: 2rem;
-      border-radius: 1rem;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    }
-    h2 { margin-top: 0; font-size: 1.25rem; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.5rem; }
-    .flex-badges { display: flex; gap: 1rem; margin-top: 1rem; }
-  </style>
+
 </head>
 <body>
 
@@ -52,7 +30,7 @@
 
     <div class="seccion">
       <h2>3. Formateo de Fechas</h2>
-      <ul id="prueba-fechas" style="line-height: 1.8;"></ul>
+      <p id="prueba-fechas"></p>
     </div>
   </div>
 
@@ -61,24 +39,17 @@
     import { createBadge, createProfileCard, formatDate } from '/src/index.js';
 
     document.getElementById('prueba-badges').innerHTML = `
-      ${createBadge('Lite', 'blue')}
-      ${createBadge('Pro', 'green')}
-      ${createBadge('Trial', 'red')}
+      ${createBadge('Lite', 'green')}
     `;
 
     document.getElementById('prueba-tarjeta').innerHTML = createProfileCard({
-      name: 'Oscar Mejía',
-      role: 'Creador de CodeBricks',
-      badge: 'Local'
+      name: 'Oscar Alfredo Mejía Castro',
+      role: 'Creador y Desarrollador de CodeBricks',
+      badge: createBadge('Creador', 'green', 'black')
     });
-
-    const hoy = new Date("2026-12-25T00:00:00-06:00");
     document.getElementById('prueba-fechas').innerHTML = `
-      <li> ${formatDate(hoy, 'short')}</li>
-      <li> ${formatDate(hoy, 'medium')}</li>
-      <li> ${formatDate(hoy, 'long')}</li>
-      <li>${formatDate(hoy, 'full')}</li>
-    `;
+La fecha de hoy es: ${formatDate(new Date(), 'full')}
+    `; //short, medium, long, full
   </script>
 </body>
 </html>
