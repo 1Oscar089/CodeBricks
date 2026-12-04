@@ -32,11 +32,12 @@
       <h2>3. Formateo de Fechas</h2>
       <p id="prueba-fechas"></p>
     </div>
+    <div id="contenedor"></div>
   </div>
 
   <!-- 2. El JS sigue siendo un módulo, pero ya no inyecta el CSS -->
   <script type="module">
-    import { createBadge, createProfileCard, formatDate } from '/src/index.js';
+    import { createBadge, createProfileCard, formatDate, crearPregunta } from '/src/index.js';
 
     document.getElementById('prueba-badges').innerHTML = `
       ${createBadge('Lite', 'green')}
@@ -50,6 +51,16 @@
     document.getElementById('prueba-fechas').innerHTML = `
 La fecha de hoy es: ${formatDate(new Date(), 'full')}
     `; //short, medium, long, full
+
+    const contenedor = document.getElementById('contenedor');
+            // Crear pregunta 1
+    crearPregunta(contenedor, {
+        pregunta: '¿Qué lenguaje se ejecuta nativamente en el navegador?',
+        opciones: ['Python', 'JavaScript', 'C++', 'Java'],
+        indiceCorrecto: 1
+    }, (puntajeObtenido) => {
+        console.log('Pregunta 1 confirmada. Puntos:', puntajeObtenido);
+    });
   </script>
 </body>
 </html>
