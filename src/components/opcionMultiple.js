@@ -40,12 +40,9 @@ export function crearPregunta(contenedor, { pregunta, opciones, indiceCorrecto }
             // Resaltar visualmente la opción elegida y limpiar las demás
             elementosLi.forEach((item, i) => {
                 if (i === indice) {
-                    item.style.borderColor = 'green';
-                    item.dataset.seleccionado = 'true';
+                    item.classList.add("activa");
                 } else {
-                    item.style.backgroundColor = '';
-                    item.style.borderColor = '#ccc';
-                    delete item.dataset.seleccionado;
+                    item.classList.remove("activa");
                 }
             });
         });
