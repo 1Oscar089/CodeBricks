@@ -61,6 +61,13 @@ La fecha de hoy es: ${formatDate(new Date(), 'full')}
     }, (puntajeObtenido) => {
         console.log('Pregunta 1 confirmada. Puntos:', puntajeObtenido);
     });
+    crearPregunta(contenedor, {
+        pregunta: '¿Qué lenguaje se ejecuta nativamente en el navegador?',
+        opciones: ['Python', 'JavaScript', 'C++', 'Java'],
+        indiceCorrecto: 1
+    }, (puntajeObtenido) => {
+        console.log('Pregunta 2 confirmada. Puntos:', puntajeObtenido);
+    });
   </script>
 </body>
 </html>

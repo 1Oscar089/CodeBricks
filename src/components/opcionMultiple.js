@@ -1,3 +1,4 @@
+import '../styles/opcionMultiple.css';
 export function crearPregunta(contenedor, { pregunta, opciones, indiceCorrecto }, alConfirmar = null) {
     // Estado interno del bloque
     let indiceSeleccionado = null;
@@ -24,6 +25,7 @@ export function crearPregunta(contenedor, { pregunta, opciones, indiceCorrecto }
         const li = document.createElement('li');
         li.textContent = textoOpcion;
         li.style.cursor = 'pointer';
+        li.style.maxWidth = '50%'
         li.style.padding = '8px 12px';
         li.style.margin = '4px 0';
         li.style.border = '1px solid #ccc';
@@ -38,8 +40,7 @@ export function crearPregunta(contenedor, { pregunta, opciones, indiceCorrecto }
             // Resaltar visualmente la opción elegida y limpiar las demás
             elementosLi.forEach((item, i) => {
                 if (i === indice) {
-                    item.style.backgroundColor = '#e0f0ff';
-                    item.style.borderColor = '#007bff';
+                    item.style.borderColor = 'green';
                     item.dataset.seleccionado = 'true';
                 } else {
                     item.style.backgroundColor = '';
