@@ -1,6 +1,5 @@
-import '../styles/opcionMultiple.css';
 export function crearPregunta(contenedor, { pregunta, opciones, indiceCorrecto }, alConfirmar = null) {
-    // Estado interno del bloque
+    /*// Estado interno del bloque
     let indiceSeleccionado = null;
     let bloqueado = false;
 
@@ -28,7 +27,6 @@ export function crearPregunta(contenedor, { pregunta, opciones, indiceCorrecto }
         li.style.maxWidth = '50%'
         li.style.padding = '8px 12px';
         li.style.margin = '4px 0';
-        li.style.border = '1px solid #ccc';
         li.style.borderRadius = '4px';
 
         // Selección de opción al hacer clic en el <li>
@@ -93,5 +91,5 @@ export function crearPregunta(contenedor, { pregunta, opciones, indiceCorrecto }
     return {
         elementoHTML: bloque,
         obtenerPuntaje: () => Number(bloque.dataset.puntaje)
-    };
+    };*/
 }

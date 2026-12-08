@@ -16,20 +16,9 @@
 <body>
 
   <div class="contenedor-pruebas">
-    <h1>🛠️ Pruebas Locales (CSS Separado)</h1>
-
+    <h1>🛠️ Pruebas Locales</h1>
     <div class="seccion">
-      <h2>1. Insignias (Badges)</h2>
-      <div class="flex-badges" id="prueba-badges"></div>
-    </div>
-
-    <div class="seccion">
-      <h2>2. Tarjeta de Perfil</h2>
-      <div id="prueba-tarjeta"></div>
-    </div>
-
-    <div class="seccion">
-      <h2>3. Formateo de Fechas</h2>
+      <h2>1. Formateo de Fechas</h2>
       <p id="prueba-fechas"></p>
     </div>
     <div id="contenedor"></div>
@@ -37,17 +26,8 @@
 
   <!-- 2. El JS sigue siendo un módulo, pero ya no inyecta el CSS -->
   <script type="module">
-    import { createBadge, createProfileCard, formatDate, crearPregunta } from '/src/index.js';
+    import { formatDate, crearPregunta } from '/src/index.js';
 
-    document.getElementById('prueba-badges').innerHTML = `
-      ${createBadge('Lite', 'green')}
-    `;
-
-    document.getElementById('prueba-tarjeta').innerHTML = createProfileCard({
-      name: 'Oscar Alfredo Mejía Castro',
-      role: 'Creador y Desarrollador de CodeBricks',
-      badge: createBadge('Creador', 'green', 'black')
-    });
     document.getElementById('prueba-fechas').innerHTML = `
 La fecha de hoy es: ${formatDate(new Date(), 'full')}
     `; //short, medium, long, full
@@ -61,6 +41,7 @@ La fecha de hoy es: ${formatDate(new Date(), 'full')}
     }, (puntajeObtenido) => {
         console.log('Pregunta 1 confirmada. Puntos:', puntajeObtenido);
     });
+    
     crearPregunta(contenedor, {
         pregunta: '¿Qué lenguaje se ejecuta nativamente en el navegador?',
         opciones: ['Python', 'JavaScript', 'C++', 'Java'],
