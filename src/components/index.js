@@ -1,1 +1,1 @@
-export * from './opcionMultiple.js'
+export * from './seleccionUnica.js'
