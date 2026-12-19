@@ -10,60 +10,19 @@
 </head>
 
 <body>
-
-  <div class="contenedor-pruebas">
-    <h1>🛠️ Pruebas Locales</h1>
-    <div class="seccion">
-      <h2>1. Formateo de Fechas</h2>
-      <p id="prueba-fechas"></p>
-    </div>
-    <div id="contenedor"></div>
-  </div>
-
-  <!-- 2. El JS sigue siendo un módulo, pero ya no inyecta el CSS -->
   <script type="module">
-    import { formatDate, SeleccionUnica } from '/src/index.js';
+    import {Lienzo, Titulo} from './src/index.js';
+    const correlativo = 1;
+    const contenedor = Lienzo('Clase', 1);
 
-    document.getElementById('prueba-fechas').innerHTML = `
-La fecha de hoy es: ${formatDate(new Date(), 'full')}
-    `; //short, medium, long, full
-
-
-    let puntajeTotal = 0;
-
-    const datosPregunta = {
-      pregunta: '¿Cuál es la capital de Francia?',
-      opciones: ['Madrid', 'París', 'Roma'],
-      indiceCorrecto: 1
-    };
-
-    // Pasamos una función flecha en "alConfirmar" para sumar el puntaje recibido
-    SeleccionUnica(document.body, datosPregunta, 5, (puntosGanados, esCorrecta) => {
-      puntajeTotal += puntosGanados;
-      console.log(`¿Acertó?: ${esCorrecta} | Puntaje acumulado: ${puntajeTotal}`);
-    });
-
-    const datosPregunta1 = {
-      pregunta: '¿Cuál es la capital de Francia?',
-      opciones: ['Madrid', 'París', 'Roma'],
-      indiceCorrecto: 1
-    };
-
-    // Pasamos una función flecha en "alConfirmar" para sumar el puntaje recibido
-    SeleccionUnica(document.body, datosPregunta1, 5, (puntosGanados, esCorrecta) => {
-      puntajeTotal += puntosGanados;
-      console.log(`¿Acertó?: ${esCorrecta} | Puntaje acumulado: ${puntajeTotal}`);
-    });
-
-    /*const contenedor = document.getElementById('contenedor');
-            // Crear pregunta 1
-    SeleccionUnica(contenedor, {
-        pregunta: '¿Qué lenguaje se ejecuta nativamente en el navegador?',
-        opciones: ['Python', 'JavaScript', 'C++', 'Java'],
-        indiceCorrecto: 1
-    }, 3, (puntajeObtenido) => {
-        console.log('Pregunta 1 confirmada. Puntos:', puntajeObtenido);
-    }, 'oklch(0.6565 0.1179 147.71)');*/
+    Titulo(
+      contenedor,
+      'Clase',
+      {
+        texto: 'Clase 1',
+        
+      }
+    )
   </script>
 </body>
 
