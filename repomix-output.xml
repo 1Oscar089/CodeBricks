@@ -1,0 +1,1049 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+.github/
+  workflows/
+    publish.yml
+src/
+  components/
+    index.d.ts
+    index.js
+    lienzo.js
+    seleccionUnica.js
+    titulo.js
+  utils/
+    format-date.js
+    index.d.ts
+    index.js
+  index.d.ts
+  index.js
+.gitignore
+crear-componente.txt
+deepseek_text_20261126_ff93df.txt
+index.html
+INFORMACION.md
+LICENCE
+package.json
+pnpm-workspace.yaml
+README.md
+vite.config.js
+vite.umd.config.js
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="src/components/lienzo.js">
+/*export function Lienzo(tipo = 'Clase') {
+    const mediaQuery = window.matchMedia('(max-width: 768px)');
+    const body = document.querySelector('body');
+    
+    Object.assign(body.style, {
+        backgroundColor: '#c6c6c6',
+        margin: '0',
+    });
+
+    const div = document.createElement('div');
+    div.className = 'lienzo-' + tipo;
+    document.body.appendChild(div);
+
+    Object.assign(div.style, {
+        display: 'flex',
+        backgroundColor: 'white',
+        flexWrap: 'wrap',
+        gap: '2%',
+        padding: '20px 10px',
+    });
+
+    // Función que ajusta el margen según el tamaño de pantalla
+    const ajustarPantalla = (e) => {
+        Object.assign(div.style, {
+            margin: e.matches ? '1rem 0.5rem' : '1rem 10rem',
+        });
+    };
+
+    ajustarPantalla(mediaQuery); // Se ejecuta al crear el lienzo
+    mediaQuery.addEventListener('change', ajustarPantalla); // Se actualiza si rotas o redimensionas
+
+    return {
+        contenedor: div,
+        puntaje: 5,
+        tipo: tipo,
+    };
+}
+*/
+
+export function Lienzo(tipo = 'Clase') {
+    const mediaQuery = window.matchMedia('(max-width: 768px)');
+    const body = document.querySelector('body');
+
+    Object.assign(body.style, {
+        backgroundColor: '#c6c6c6',
+        margin: '0',
+    });
+
+    const div = document.createElement('div');
+    div.className = 'lienzo-' + tipo;
+    document.body.appendChild(div);
+
+    Object.assign(div.style, {
+        display: 'flex',
+        backgroundColor: 'white',
+        flexWrap: 'wrap',
+        alignContent: 'flex-start',
+        gap: '2%',
+        padding: '0px 23px 30px 65px', // Padding izquierdo de 65px para no escribir encima del margen rojo
+        boxSizing: 'border-box',
+        minHeight: 'calc(100vh - 2rem)',
+        
+        // Combinación de la línea roja vertical (a los 50px) + renglones horizontales
+        backgroundImage: `
+            linear-gradient(90deg, transparent 49px, #ff8a8a 49px, #ff8a8a 51px, transparent 51px),
+            repeating-linear-gradient(transparent, transparent 29px, #a4c8e8 30px)
+        `,
+        backgroundAttachment: 'local',
+        boxShadow: '0 4px 10px rgba(0, 0, 0, 0.15)', // Sombra suave para darle relieve de hoja
+    });
+
+    const ajustarPantalla = (e) => {
+        Object.assign(div.style, {
+            margin: e.matches ? '1rem 0.5rem' : '1rem 25rem',
+        });
+    };
+
+    ajustarPantalla(mediaQuery);
+    mediaQuery.addEventListener('change', ajustarPantalla);
+
+    return {
+        contenedor: div,
+        puntaje: 5,
+        tipo: tipo,
+    };
+}
+</file>
+
+<file path="src/components/titulo.js">
+/**
+ *
+ * @param {HTMLElement} contenedor - Elemento del DOM obligatorio (va primero, fuera del objeto).
+ * @param {String} formato - Clase, Tarea, Examen.
+ * @param {Object} opciones
+ * @param {String} opciones.texto - Obligatorio.
+ * @param {String} [opciones.color="oklch(40% 0.3132 264.05)"] - Opcional.
+ * @param {String} [opciones.posicion="center"] - Opcional (left, center, right).
+ * @param {Number} [opciones.size=20] - Opcional (entre 15 y 35).
+ * @param {boolean} [opciones.mayuscula=false] - Opcional (falso por defecto).
+ */
+
+const FORMATOS_VALIDAS = ["Clase", "Tarea", "Examen"];
+const POSICION_VALIDA = ["left", "center", "right"];
+
+export function Titulo(
+  contenedor = (() => {
+    throw new Error('El parámetro "contenedor" es obligatorio');
+  })(),
+  formato = (() => {
+    throw new Error('El parámetro "formato" es obligatorio');
+  })(),
+  {
+    texto = "Titulo",
+    color = "oklch(40% 0.3132 264.05)",
+    posicion = "center",
+    size = 20,
+    mayuscula = false,
+  } = {},
+) {
+  if (!FORMATOS_VALIDAS.includes(formato)) {
+    formato = "Clase";
+  }
+
+  if (!POSICION_VALIDA.includes(posicion)) {
+    posicion = "center";
+  }
+
+  const sizeFinal = Math.min(35, Math.max(15, Number(size) || 20));
+  const alturaRenglon = 30;
+
+  const titulo = document.createElement("h1");
+  titulo.textContent = mayuscula ? texto.toUpperCase() : texto;
+
+  Object.assign(titulo.style, {
+    position: "relative",
+    width: "100%",
+    boxSizing: "border-box",
+    fontSize: `${sizeFinal}px`,
+    lineHeight: `${alturaRenglon}px`,
+    color: color,
+    textAlign: posicion,
+    // 1cap mide exactamente la altura recortada por textBoxEdge: 'cap alphabetic'
+    marginTop: `calc(60px - 1cap)`,
+    marginBottom: "0px",
+    textBoxTrim: "trim-both",
+    textBoxEdge: "cap alphabetic",
+    overflowWrap: "break-word",
+  });
+
+  contenedor.appendChild(titulo);
+  return titulo;
+}
+</file>
+
+<file path="src/utils/index.js">
+export * from './format-date.js';
+</file>
+
+<file path="src/index.d.ts">
+export * from './components/index';
+export * from './utils/index';
+</file>
+
+<file path="crear-componente.txt">
+En el js componente
+import '../styles/mi-componente.css'; // 1. Importa sus propios estilos
+
+/**
+ * ESQUELETO DE FUNCIÓN UI
+ * @param {object} options - Objeto con las opciones.
+ * @param {string} options.texto - El texto principal (Obligatorio).
+ * @param {string} [options.color='blue'] - Color del elemento (Opcional).
+ * @param {boolean} [options.deshabilitado=false] - Si está deshabilitado (Opcional).
+ * @returns {string} Retorna el HTML generado.
+ */
+export function crearMiComponente({ texto, color = 'blue', deshabilitado = false }) {
+  if (!texto) return ''; // Validación temprana
+
+  // Aquí va tu lógica (ej. cambiar clases si está deshabilitado)
+  const claseDeshabilitado = deshabilitado ? 'mi-componente--disabled' : '';
+  
+  // Retorna el HTML usando Template Strings
+  return `
+    <div class="mi-componente mi-componente--${color} ${claseDeshabilitado}">
+      ${texto}
+    </div>
+  `;
+}
+
+
+css
+/* 1. Bloque principal */
+.mi-componente {
+  display: flex;
+  padding: 1rem;
+  /* 2. Variables locales (opcional) */
+  --mi-color-fondo: #3b82f6;
+  background-color: var(--mi-color-fondo);
+}
+
+/* 3. Modificadores (variaciones) */
+.mi-componente--red { --mi-color-fondo: #ef4444; }
+.mi-componente--disabled { opacity: 0.5; pointer-events: none; }
+
+
+Esqueleto utilidad
+/**
+ * ESQUELETO DE FUNCIÓN UTILITARIA
+ * @param {string|number} valor - El valor a procesar.
+ * @param {boolean} [estricto=true] - Si debe ser estricto.
+ * @returns {string} El valor procesado.
+ */
+export function procesarDato(valor, estricto = true) {
+  if (valor === null || valor === undefined) return '';
+  
+  // Lógica de la utilidad
+  const resultado = estricto ? String(valor).trim() : String(valor);
+  
+  return resultado;
+}
+</file>
+
+<file path="INFORMACION.md">
+# COMANDOS
+## Publicar una Beta
+Colocar linea por linea
+```
+git add .
+git commit -m "feat: descripcion de mis cambios"
+npm version prerelease --preid=beta
+git push origin main --tags
+```
+## Publicar versión estable
+```
+git add .
+git commit -m "chore: version estable lista"
+```
+Elegir entre una segun el caso:
+```
+npm version patch   # Arreglo de bug (1.0.2 -> 1.0.3)
+npm version minor   # Nueva función (1.0.2 -> 1.1.0)
+npm version major   # Cambio que rompe el código anterior (1.0.2 -> 2.0.0)
+```
+Subir a github
+`git push origin main --tags`
+
+## Solo guardar en github
+```
+git add .
+git commit -m "wip: guardando progreso por emergencia"
+git push origin main
+```
+
+Nota: Comillas invertidas: ``
+</file>
+
+<file path="LICENCE">
+MIT License
+
+Copyright (c) 2026 1Oscar089
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</file>
+
+<file path="pnpm-workspace.yaml">
+allowBuilds:
+  esbuild: set this to true or false
+</file>
+
+<file path="vite.umd.config.js">
+import { defineConfig } from 'vite';
+import { resolve } from 'path';
+
+export default defineConfig({
+  build: {
+    lib: {
+      entry: resolve(import.meta.dirname, 'src/index.js'),
+      name: 'CodeBricks',
+      formats: ['umd'],
+      fileName: () => `codebricks.umd.js`,
+    },
+    rollupOptions: {
+      output: {
+        assetFileNames: (assetInfo) => {
+          if (assetInfo.name && assetInfo.name.endsWith('.css')) return 'codebricks.css';
+          return assetInfo.name;
+        },
+      },
+    },
+    cssCodeSplit: false,
+    emptyOutDir: false,
+  },
+});
+</file>
+
+<file path="src/components/seleccionUnica.js">
+/*const estiloBase = {
+    listStyle: 'none',
+    backgroundColor: 'transparent',
+    padding: '5px 10px',
+    border: '2px solid #e1e0e0',
+    borderRadius: '10px',
+    cursor: 'pointer',
+    transition: 'all 0.2s ease'
+};
+
+export function SeleccionUnica(
+    contenedor, 
+    { pregunta, opciones, indiceCorrecto }, 
+    puntos = 1, 
+    alConfirmar = null, 
+    color = 'oklch(40% 0.3132 264.05)', 
+    requerida = true
+) {
+    let opcionSeleccionada = null;
+    let bloqueado = false;
+    let puntajeObtenido = 0;
+
+    // 1. Crear el bloque de la pregunta
+    const bloque = document.createElement('div');
+    bloque.className = 'bloque-pregunta';
+    Object.assign(bloque.style, {
+        border: `2px solid ${color}`,
+        borderLeft: `10px solid ${color}`,
+        borderRadius: '15px',
+        //width: 'fit-content',
+        flex: '0 0 30%',
+        padding: '5px 15px',
+    });
+
+    bloque.dataset.puntaje = '0';
+
+    function oscurecer(colour, porcentaje = 40) {
+        const col = colour.split(/\(|\s+/);
+        col[1] = `${porcentaje}%`; // Corregido para mantener el formato oklch(XX% ...)
+        return `${col[0]}(${col[1]} ${col[2]} ${col[3]}`;
+    }
+
+    // 2. Título y puntos de la pregunta
+    const punto = document.createElement('span');
+    punto.innerHTML = requerida 
+        ? `${puntos} punto(s) <i style="color: red;">*</i>` 
+        : `${puntos} punto(s)`;
+
+    Object.assign(punto.style, {
+        display: 'block',
+        textAlign: 'right',
+        fontSize: '15px',
+        fontWeight: 'bold'
+    });
+    bloque.appendChild(punto);
+
+    const titulo = document.createElement('p');
+    titulo.textContent = pregunta;
+    Object.assign(titulo.style, {
+        fontWeight: 'bold',
+        color: oscurecer(color),
+        fontSize: '17px',
+    });
+    bloque.appendChild(titulo);
+
+    // 3. Opciones
+    const lista = document.createElement('ul');
+    Object.assign(lista.style, {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '7px',
+        listStyle: 'none',
+        padding: '0',
+    });
+
+    const elementosLi = [];
+
+    opciones.forEach((textoOpcion, indice) => {
+        const li = document.createElement('li');
+        li.textContent = textoOpcion;
+        Object.assign(li.style, estiloBase);
+
+        li.addEventListener('mouseenter', () => {
+            if (bloqueado || opcionSeleccionada === indice) return;
+            li.style.border = '2px solid black';
+        });
+
+        li.addEventListener('mouseleave', () => {
+            if (bloqueado || opcionSeleccionada === indice) return;
+            li.style.border = '2px solid #e1e0e0';
+        });
+
+        li.addEventListener('click', () => {
+            if (bloqueado) return;
+            opcionSeleccionada = indice;
+
+            elementosLi.forEach((item, i) => {
+                if (i === indice) {
+                    item.classList.add('activa');
+                    Object.assign(item.style, {
+                        border: `2px solid ${color}`,
+                        padding: '5px 20px',
+                    });
+                } else {
+                    item.classList.remove('activa');
+                    Object.assign(item.style, estiloBase);
+                }
+            });
+        });
+
+        elementosLi.push(li);
+        lista.appendChild(li);
+    });
+    bloque.appendChild(lista);
+
+    // 4. Botón Aceptar
+    const boton = document.createElement('button');
+    boton.textContent = 'Aceptar';
+    Object.assign(boton.style, {
+        backgroundColor: color,
+        color: 'white',
+        border: '2px solid transparent',
+        borderRadius: '5px',
+        marginBottom: '10px',
+        padding: '5px 10px',
+        cursor: 'pointer'
+    });
+
+    boton.addEventListener('mouseenter', () => {
+        if (bloqueado) return;
+        Object.assign(boton.style, {
+            backgroundColor: oscurecer(color, 60),
+            border: '2px solid black',
+        });
+    });
+
+    boton.addEventListener('mouseleave', () => {
+        if (bloqueado) return;
+        Object.assign(boton.style, {
+            backgroundColor: color,
+            border: '2px solid transparent',
+        });
+    });
+
+    boton.addEventListener('click', () => {
+        if (bloqueado) return;
+
+        // Validación opcional si es requerida y no eligió nada
+        if (requerida && opcionSeleccionada === null) {
+            alert('Por favor, selecciona una opción antes de continuar.');
+            return;
+        }
+
+        bloqueado = true;
+
+        // Evaluar respuesta y calcular puntaje
+        const esCorrecta = opcionSeleccionada === indiceCorrecto;
+        puntajeObtenido = esCorrecta ? puntos : 0;
+        bloque.dataset.puntaje = puntajeObtenido.toString();
+
+        // Actualizar estilos de bloqueo en el bloque y botón
+        bloque.style.borderColor = 'gray';
+        bloque.style.borderLeftColor = 'gray';
+        
+        Object.assign(boton.style, {
+            backgroundColor: 'gray',
+            border: '2px solid transparent',
+            cursor: 'default'
+        });
+
+        // Deshabilitar opciones
+        elementosLi.forEach((item) => {
+            item.style.pointerEvents = 'none';
+            item.style.cursor = 'default';
+        });
+
+        // Enviar el puntaje obtenido al callback
+        if (typeof alConfirmar === 'function') {
+            alConfirmar(puntajeObtenido, esCorrecta);
+        }
+    });
+
+    bloque.appendChild(boton);
+    contenedor.appendChild(bloque);
+
+    // Devuelve una función para leer el puntaje en cualquier momento si lo necesitas
+    return {
+        obtenerPuntaje: () => puntajeObtenido
+    };
+}
+*/
+</file>
+
+<file path="src/utils/format-date.js">
+export function formatDate(date, format = 'medium', locale = 'es-SV') {
+  if (!date) return '';
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return 'Fecha inválida';
+
+  const optionsMap = {
+    short: { day: '2-digit', month: '2-digit', year: 'numeric' },
+    medium: { day: 'numeric', month: 'short', year: 'numeric' },
+    long: { day: 'numeric', month: 'long', year: 'numeric' },
+    full: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
+  };
+
+  return new Intl.DateTimeFormat(locale, optionsMap[format] || optionsMap.medium).format(d);
+}
+</file>
+
+<file path="src/utils/index.d.ts">
+// ESQUELETO DE UTILIDAD
+// export declare function nombreDeLaFuncion(parametro1: tipo, parametro2?: tipo): tipoDeRetorno;
+
+export declare function formatDate(date: Date | string | number, format?: 'short' | 'medium' | 'long' | 'full', locale?: string): string;
+</file>
+
+<file path=".gitignore">
+# Dependencias
+node_modules/
+
+# Build (se regenera con npm run build)
+dist/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Entorno
+.env
+.env.local
+.env.*.local
+
+# Editor
+.vscode/
+.idea/
+
+# Empaquetados temporales de npm
+*.tgz
+
+package-lock.json
+pnpm-lock.yaml
+</file>
+
+<file path="deepseek_text_20261126_ff93df.txt">
+====================================================================
+                 COMANDOS DE CODEBRICKS
+====================================================================
+
+--------------------------------------------------------------------
+1. PUBLICAR UNA VERSIÓN BETA (Para probar cambios)
+--------------------------------------------------------------------
+# 1. Ver qué archivos has modificado
+git status
+
+# 2. Guardar los cambios en Git
+git add .
+git commit -m "feat: descripcion de mis cambios"
+
+# 3. Crear la versión beta (pasa de 1.0.1 a 1.0.2-beta.0)
+npm version prerelease --preid=beta
+
+# 4. Subir a GitHub (esto activa el Action que publica en npm)
+git push origin main --tags
+
+# * Nota: Si olvidaste configurar el secreto NPM_TOKEN en GitHub, el Action fallará.
+
+--------------------------------------------------------------------
+2. PUBLICAR UNA VERSIÓN ESTABLE (Para el público)
+--------------------------------------------------------------------
+# 1. Guardar cambios
+git add .
+git commit -m "chore: version estable lista"
+
+# 2. Subir la versión (Elige UNA de estas según el cambio)
+npm version patch   # Arreglo de bug (1.0.2 -> 1.0.3)
+npm version minor   # Nueva función (1.0.2 -> 1.1.0)
+npm version major   # Cambio que rompe el código anterior (1.0.2 -> 2.0.0)
+
+# 3. Subir a GitHub
+git push origin main --tags
+
+-----------------Solo guardar en github---------------
+# 1. Prepara todos los archivos modificados
+git add .
+
+# 2. Crea un "punto de guardado" (commit)
+git commit -m "wip: guardando progreso por emergencia"
+
+# 3. Súbelo a GitHub (¡sin etiquetas!)
+git push origin main
+
+--------------------------------------------------------------------
+3. CÓMO USAR LA LIBRERÍA EN TUS PROYECTOS
+--------------------------------------------------------------------
+
+--- FORMA A: Instalación por NPM (Recomendado para Vite/React/Vue) ---
+# En la terminal del proyecto donde la quieres usar:
+npm install @1oscar089/codebricks            # Instala la última estable
+npm install @1oscar089/codebricks@beta       # Instala la última beta
+
+# En tu archivo JavaScript/TypeScript:
+import { createProfileCard, createBadge } from '@1oscar089/codebricks';
+import '@1oscar089/codebricks/style.css'; // Gracias al alias en package.json, esto funciona
+
+document.getElementById('app').innerHTML = createProfileCard({
+  name: 'Ana García',
+  role: 'Developer',
+  badge: 'Pro'
+});
+
+
+--- FORMA B: CDN (Para HTML plano, sin Node.js) ---
+# Pega esto en el <head> de tu HTML:
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@latest/dist/codebricks.css">
+<script src="https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@latest"></script>
+
+<link rel="stylesheet" href="https://unpkg.com/@1oscar089/codebricks@latest/dist/codebricks.css">
+<script src="https://unpkg.com/@1oscar089/codebricks@latest"></script>
+
+-----Beta--------
+<link rel="stylesheet" href="https://unpkg.com/@1oscar089/codebricks@beta/dist/codebricks.css">
+<script src="https://unpkg.com/@1oscar089/codebricks@beta"></script>
+
+# Y usa la variable global "CodeBricks" en tu HTML:
+<script>
+  document.body.innerHTML = CodeBricks.createProfileCard({
+    name: 'Carlos Ruiz',
+    role: 'Diseñador'
+  });
+</script>
+
+# * Nota: Si quieres una versión específica, cambia "@latest" por "@1.0.2".
+# * Nota: Si usas la versión @beta en CDN, debes poner la versión exacta (ej. @1.0.2-beta.0).
+
+
+--- FORMA C: Archivo Único (Descargado) ---
+# 1. Descarga el JS: https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@latest/dist/codebricks.umd.cjs
+# 2. Descarga el CSS: https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@latest/dist/codebricks.css
+# 3. Ponlos en tu proyecto y enlázalos:
+<link rel="stylesheet" href="./codebricks.css">
+<script src="./codebricks.umd.cjs"></script>
+<script>
+  // Usa CodeBricks.createProfileCard()
+</script>
+
+--------------------------------------------------------------------
+4. CLONAR EN UNA COMPUTADORA NUEVA (Setup)
+--------------------------------------------------------------------
+# 1. Clonar el repositorio (requiere tener SSH configurado)
+git clone git@github.com:1Oscar089/CodeBricks.git
+cd CodeBricks
+
+# 2. Instalar dependencias (Vite, etc.)
+npm install
+
+# 3. Iniciar el servidor local para ver la demo (index.html)
+npm run dev
+
+# 4. Si quieres publicar manualmente (opcional, sin GitHub Actions)
+npm login
+npm run build
+npm publish --access public
+
+--------------------------------------------------------------------
+5. COMANDOS EXTRA (Pro-tips para el día a día)
+--------------------------------------------------------------------
+
+# Ver la versión actual de tu package.json
+npm pkg get version
+
+# Ver qué archivos exactos se van a subir a npm antes de publicar
+npm pack --dry-run
+
+# Probar tu librería en OTRO proyecto de tu PC sin publicarla en npm:
+# (Útil para hacer pruebas rápidas)
+cd /ruta/a/CodeBricks
+npm link
+
+cd /ruta/a/tu/ProyectoDePrueba
+npm link @1oscar089/codebricks
+# (Cuando termines de probar, usa: npm unlink @1oscar089/codebricks)
+
+# Si borraste node_modules por error o falla el npm install:
+rm -rf node_modules package-lock.json
+npm cache clean --force
+npm install
+
+# Limpiar el repositorio de GitHub forzando que sea igual a tu PC
+git rm -r --cached .
+git add .
+git commit -m "chore: limpieza"
+git push --force origin main
+</file>
+
+<file path=".github/workflows/publish.yml">
+name: Publish to npm
+
+on:
+  push:
+    tags:
+      - 'v*' # Se dispara con cualquier tag que empiece por v (ej. v1.0.2 o v1.0.2-beta.0)
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build
+        run: npm run build
+
+      - name: Publish Beta
+        if: contains(github.ref_name, '-beta')
+        run: npm publish --tag beta --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Publish Stable
+        if: "!contains(github.ref_name, '-beta')"
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+</file>
+
+<file path="src/components/index.d.ts">
+// ESQUELETO DE COMPONENTE
+// export declare function nombreDeLaFuncion(parametro1: tipo, parametro2?: tipo): tipoDeRetorn
+</file>
+
+<file path="src/index.js">
+export * from './components/index.js';
+export * from './utils/index.js';
+</file>
+
+<file path="README.md">
+# 🧱 CodeBricks
+
+> Una librería modular de componentes UI y utilidades diseñada para profesores, directores y desarrolladores. Ligera, rápida y sin dependencias.
+
+[![npm version](https://img.shields.io/npm/v/@1oscar089/codebricks.svg)](https://www.npmjs.com/package/@1oscar089/codebricks)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+## ✨ Características
+
+- **Ultraligera:** Cero dependencias externas, construida con Vanilla JS.
+- **Modular:** Importa solo lo que necesitas.
+- **Universal:** Funciona con NPM y directamente en el navegador vía CDN.
+- **Tipado:** Incluye archivos de tipos para autocompletado en TypeScript.
+- **Educativa:** Herramientas pensadas para el aula y la administración escolar.
+
+---
+
+## 📦 Instalación
+
+### Usando NPM
+npm install @1oscar089/codebricks
+
+### Usando CDN
+Agrega la hoja de estilos en tu HTML:
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@latest/dist/codebricks.css">
+
+Agrega el JavaScript global (expone window.CodeBricks):
+<script src="https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@latest"></script>
+
+Para la Beta
+<script src="https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@'numero de beta 1.0.4-beta.1'/dist/codebricks.umd.js"></script>
+
+---
+
+## 🚀 Uso Básico
+
+import { createProfileCard, formatDate } from '@1oscar089/codebricks';
+import '@1oscar089/codebricks/style.css';
+
+const card = createProfileCard({ name: 'Oscar', role: 'Director' });
+document.getElementById('app').innerHTML = card;
+
+---
+
+## 📚 Documentación de la API
+
+### 🧩 Componentes (UI)
+Importación: `import { ... } from '@1oscar089/codebricks/components'`
+
+#### createBadge(text, color)
+Genera el HTML de una insignia de estado.
+- **text** (string): Texto de la insignia.
+- **color** (string): Opcional. Acepta 'blue', 'green' o 'red'. Por defecto es 'blue'.
+- **Retorna:** string (HTML).
+
+Ejemplo:
+createBadge('Nuevo', 'green');
+
+#### createProfileCard(options)
+Genera una tarjeta de perfil para docentes o alumnos.
+- **options** (object):
+  - **name** (string): Nombre principal.
+  - **role** (string): Cargo o puesto.
+  - **badge** (string): Opcional. Texto de la insignia a mostrar.
+- **Retorna:** string (HTML).
+
+Ejemplo:
+createProfileCard({ name: 'Ana', role: 'Alumna', badge: '10/10' });
+
+---
+
+### ⚙️ Utilidades (Lógica)
+Importación: `import { ... } from '@1oscar089/codebricks/utils'`
+
+#### formatDate(date, format, locale)
+Formatea fechas usando el estándar nativo de internacionalización.
+- **date** (Date | string | number): Fecha a formatear.
+- **format** (string): Opcional. 'short', 'medium', 'long' o 'full'. Por defecto 'medium'.
+- **locale** (string): Opcional. Código de idioma. Por defecto 'es-ES'.
+- **Retorna:** string.
+
+Ejemplo:
+formatDate(new Date(), 'full');
+
+---
+
+## 🛠️ Desarrollo Local
+
+Clonar el repositorio: git clone git@github.com:1Oscar089/CodeBricks.git
+Instalar dependencias: npm install
+Iniciar servidor local: npm run dev
+Compilar para producción: npm run build
+
+## 📄 Licencia
+MIT © 2026 Oscar. Hecho con ❤️ para la comunidad educativa.
+</file>
+
+<file path="src/components/index.js">
+//export * from './seleccionUnica.js'
+export * from './titulo.js'
+export * from "./lienzo.js"
+</file>
+
+<file path="vite.config.js">
+import { defineConfig } from 'vite';
+import { resolve } from 'path';
+
+export default defineConfig({
+  build: {
+    lib: {
+      entry: {
+        index: resolve(import.meta.dirname, 'src/index.js'),
+        'components/index': resolve(import.meta.dirname, 'src/components/index.js'),
+        'utils/index': resolve(import.meta.dirname, 'src/utils/index.js'),
+        // 'games/index': resolve(import.meta.dirname, 'src/games/index.js'), // Ejemplo futuro
+      },
+      formats: ['es'],
+      fileName: (format, entryName) => `${entryName}.js`,
+    },
+    rollupOptions: {
+      output: {
+        assetFileNames: (assetInfo) => {
+          if (assetInfo.name && assetInfo.name.endsWith('.css')) return 'codebricks.css';
+          return assetInfo.name;
+        },
+      },
+    },
+    cssCodeSplit: false,
+    emptyOutDir: true,
+  },
+});
+</file>
+
+<file path="index.html">
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeBricks - Entorno Local (CSS Separado)</title>
+
+
+</head>
+
+<body>
+  <script type="module">
+    import {Lienzo, Titulo} from './src/index.js'
+    const {contenedor, puntaje, tipo} = Lienzo('Clase');
+    Titulo(contenedor, tipo,{
+        texto: 'S1 C1: Numbers',
+        size: 45,
+        mayuscula: true,
+    })
+  </script>
+</body>
+
+</html>
+</file>
+
+<file path="package.json">
+{
+  "name": "@1oscar089/codebricks",
+  "version": "1.0.2-beta.5",
+  "description": "Librería de componentes y utilidades",
+  "type": "module",
+  "main": "./dist/codebricks.umd.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/codebricks.umd.js"
+    },
+    "./components": {
+      "types": "./dist/components/index.d.ts",
+      "import": "./dist/components/index.js"
+    },
+    "./utils": {
+      "types": "./dist/utils/index.d.ts",
+      "import": "./dist/utils/index.js"
+    },
+    "./style.css": "./dist/codebricks.css",
+    "./codebricks.css": "./dist/codebricks.css"
+  },
+  "unpkg": "./dist/codebricks.umd.js",
+  "jsdelivr": "./dist/codebricks.umd.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --config vite.umd.config.js && cp src/index.d.ts dist/ && mkdir -p dist/components dist/utils && cp src/components/index.d.ts dist/components/ && cp src/utils/index.d.ts dist/utils/",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "education",
+    "ui"
+  ],
+  "author": "Oscar",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}
+</file>
+
+</files>
