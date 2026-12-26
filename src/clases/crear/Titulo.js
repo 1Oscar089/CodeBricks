@@ -9,7 +9,7 @@ const estilos = `
 }
 `;
 export function Titulo(contenedor, texto = 'Titulo', {posicion = 'center',color = 'blue'}={}){
-  const style = document.querySelector('style') || document.createElement('style');
+  const style = document.querySelector('.estilos');
   style.textContent += estilos;
   //Creador de titulo
   const titulo = document.createElement('div');

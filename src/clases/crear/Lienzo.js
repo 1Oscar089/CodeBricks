@@ -23,6 +23,7 @@ export function Lienzo(tipo = 'clase'){
   Lienzo.ejecutado = true;
   //Normalizar el body y dar estilos al lienzo
   const style = document.createElement('style');
+  style.className = 'estilos';
   style.textContent = estilos;
   document.head.appendChild(style);
 
