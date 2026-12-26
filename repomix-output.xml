@@ -44,16 +44,10 @@ The content is organized as follows:
   workflows/
     publish.yml
 src/
-  components/
-    index.d.ts
-    index.js
-    lienzo.js
-    seleccionUnica.js
-    titulo.js
-  utils/
-    format-date.js
-    index.d.ts
-    index.js
+  clases/
+    componentes/
+      index.js
+      Lienzo.js
   index.d.ts
   index.js
 .gitignore
@@ -72,168 +66,12 @@ vite.umd.config.js
 <files>
 This section contains the contents of the repository's files.
 
-<file path="src/components/lienzo.js">
-/*export function Lienzo(tipo = 'Clase') {
-    const mediaQuery = window.matchMedia('(max-width: 768px)');
-    const body = document.querySelector('body');
-    
-    Object.assign(body.style, {
-        backgroundColor: '#c6c6c6',
-        margin: '0',
-    });
-
-    const div = document.createElement('div');
-    div.className = 'lienzo-' + tipo;
-    document.body.appendChild(div);
-
-    Object.assign(div.style, {
-        display: 'flex',
-        backgroundColor: 'white',
-        flexWrap: 'wrap',
-        gap: '2%',
-        padding: '20px 10px',
-    });
-
-    // Función que ajusta el margen según el tamaño de pantalla
-    const ajustarPantalla = (e) => {
-        Object.assign(div.style, {
-            margin: e.matches ? '1rem 0.5rem' : '1rem 10rem',
-        });
-    };
-
-    ajustarPantalla(mediaQuery); // Se ejecuta al crear el lienzo
-    mediaQuery.addEventListener('change', ajustarPantalla); // Se actualiza si rotas o redimensionas
-
-    return {
-        contenedor: div,
-        puntaje: 5,
-        tipo: tipo,
-    };
-}
-*/
-
-export function Lienzo(tipo = 'Clase') {
-    const mediaQuery = window.matchMedia('(max-width: 768px)');
-    const body = document.querySelector('body');
-
-    Object.assign(body.style, {
-        backgroundColor: '#c6c6c6',
-        margin: '0',
-    });
-
-    const div = document.createElement('div');
-    div.className = 'lienzo-' + tipo;
-    document.body.appendChild(div);
-
-    Object.assign(div.style, {
-        display: 'flex',
-        backgroundColor: 'white',
-        flexWrap: 'wrap',
-        alignContent: 'flex-start',
-        gap: '2%',
-        padding: '0px 23px 30px 65px', // Padding izquierdo de 65px para no escribir encima del margen rojo
-        boxSizing: 'border-box',
-        minHeight: 'calc(100vh - 2rem)',
-        
-        // Combinación de la línea roja vertical (a los 50px) + renglones horizontales
-        backgroundImage: `
-            linear-gradient(90deg, transparent 49px, #ff8a8a 49px, #ff8a8a 51px, transparent 51px),
-            repeating-linear-gradient(transparent, transparent 29px, #a4c8e8 30px)
-        `,
-        backgroundAttachment: 'local',
-        boxShadow: '0 4px 10px rgba(0, 0, 0, 0.15)', // Sombra suave para darle relieve de hoja
-    });
-
-    const ajustarPantalla = (e) => {
-        Object.assign(div.style, {
-            margin: e.matches ? '1rem 0.5rem' : '1rem 25rem',
-        });
-    };
-
-    ajustarPantalla(mediaQuery);
-    mediaQuery.addEventListener('change', ajustarPantalla);
-
-    return {
-        contenedor: div,
-        puntaje: 5,
-        tipo: tipo,
-    };
-}
+<file path="src/clases/componentes/index.js">
+export {Lienzo} from "./Lienzo.js"
 </file>
 
-<file path="src/components/titulo.js">
-/**
- *
- * @param {HTMLElement} contenedor - Elemento del DOM obligatorio (va primero, fuera del objeto).
- * @param {String} formato - Clase, Tarea, Examen.
- * @param {Object} opciones
- * @param {String} opciones.texto - Obligatorio.
- * @param {String} [opciones.color="oklch(40% 0.3132 264.05)"] - Opcional.
- * @param {String} [opciones.posicion="center"] - Opcional (left, center, right).
- * @param {Number} [opciones.size=20] - Opcional (entre 15 y 35).
- * @param {boolean} [opciones.mayuscula=false] - Opcional (falso por defecto).
- */
+<file path="src/clases/componentes/Lienzo.js">
 
-const FORMATOS_VALIDAS = ["Clase", "Tarea", "Examen"];
-const POSICION_VALIDA = ["left", "center", "right"];
-
-export function Titulo(
-  contenedor = (() => {
-    throw new Error('El parámetro "contenedor" es obligatorio');
-  })(),
-  formato = (() => {
-    throw new Error('El parámetro "formato" es obligatorio');
-  })(),
-  {
-    texto = "Titulo",
-    color = "oklch(40% 0.3132 264.05)",
-    posicion = "center",
-    size = 20,
-    mayuscula = false,
-  } = {},
-) {
-  if (!FORMATOS_VALIDAS.includes(formato)) {
-    formato = "Clase";
-  }
-
-  if (!POSICION_VALIDA.includes(posicion)) {
-    posicion = "center";
-  }
-
-  const sizeFinal = Math.min(35, Math.max(15, Number(size) || 20));
-  const alturaRenglon = 30;
-
-  const titulo = document.createElement("h1");
-  titulo.textContent = mayuscula ? texto.toUpperCase() : texto;
-
-  Object.assign(titulo.style, {
-    position: "relative",
-    width: "100%",
-    boxSizing: "border-box",
-    fontSize: `${sizeFinal}px`,
-    lineHeight: `${alturaRenglon}px`,
-    color: color,
-    textAlign: posicion,
-    // 1cap mide exactamente la altura recortada por textBoxEdge: 'cap alphabetic'
-    marginTop: `calc(60px - 1cap)`,
-    marginBottom: "0px",
-    textBoxTrim: "trim-both",
-    textBoxEdge: "cap alphabetic",
-    overflowWrap: "break-word",
-  });
-
-  contenedor.appendChild(titulo);
-  return titulo;
-}
-</file>
-
-<file path="src/utils/index.js">
-export * from './format-date.js';
-</file>
-
-<file path="src/index.d.ts">
-export * from './components/index';
-export * from './utils/index';
 </file>
 
 <file path="crear-componente.txt">
@@ -384,222 +222,8 @@ export default defineConfig({
 });
 </file>
 
-<file path="src/components/seleccionUnica.js">
-/*const estiloBase = {
-    listStyle: 'none',
-    backgroundColor: 'transparent',
-    padding: '5px 10px',
-    border: '2px solid #e1e0e0',
-    borderRadius: '10px',
-    cursor: 'pointer',
-    transition: 'all 0.2s ease'
-};
+<file path="src/index.d.ts">
 
-export function SeleccionUnica(
-    contenedor, 
-    { pregunta, opciones, indiceCorrecto }, 
-    puntos = 1, 
-    alConfirmar = null, 
-    color = 'oklch(40% 0.3132 264.05)', 
-    requerida = true
-) {
-    let opcionSeleccionada = null;
-    let bloqueado = false;
-    let puntajeObtenido = 0;
-
-    // 1. Crear el bloque de la pregunta
-    const bloque = document.createElement('div');
-    bloque.className = 'bloque-pregunta';
-    Object.assign(bloque.style, {
-        border: `2px solid ${color}`,
-        borderLeft: `10px solid ${color}`,
-        borderRadius: '15px',
-        //width: 'fit-content',
-        flex: '0 0 30%',
-        padding: '5px 15px',
-    });
-
-    bloque.dataset.puntaje = '0';
-
-    function oscurecer(colour, porcentaje = 40) {
-        const col = colour.split(/\(|\s+/);
-        col[1] = `${porcentaje}%`; // Corregido para mantener el formato oklch(XX% ...)
-        return `${col[0]}(${col[1]} ${col[2]} ${col[3]}`;
-    }
-
-    // 2. Título y puntos de la pregunta
-    const punto = document.createElement('span');
-    punto.innerHTML = requerida 
-        ? `${puntos} punto(s) <i style="color: red;">*</i>` 
-        : `${puntos} punto(s)`;
-
-    Object.assign(punto.style, {
-        display: 'block',
-        textAlign: 'right',
-        fontSize: '15px',
-        fontWeight: 'bold'
-    });
-    bloque.appendChild(punto);
-
-    const titulo = document.createElement('p');
-    titulo.textContent = pregunta;
-    Object.assign(titulo.style, {
-        fontWeight: 'bold',
-        color: oscurecer(color),
-        fontSize: '17px',
-    });
-    bloque.appendChild(titulo);
-
-    // 3. Opciones
-    const lista = document.createElement('ul');
-    Object.assign(lista.style, {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '7px',
-        listStyle: 'none',
-        padding: '0',
-    });
-
-    const elementosLi = [];
-
-    opciones.forEach((textoOpcion, indice) => {
-        const li = document.createElement('li');
-        li.textContent = textoOpcion;
-        Object.assign(li.style, estiloBase);
-
-        li.addEventListener('mouseenter', () => {
-            if (bloqueado || opcionSeleccionada === indice) return;
-            li.style.border = '2px solid black';
-        });
-
-        li.addEventListener('mouseleave', () => {
-            if (bloqueado || opcionSeleccionada === indice) return;
-            li.style.border = '2px solid #e1e0e0';
-        });
-
-        li.addEventListener('click', () => {
-            if (bloqueado) return;
-            opcionSeleccionada = indice;
-
-            elementosLi.forEach((item, i) => {
-                if (i === indice) {
-                    item.classList.add('activa');
-                    Object.assign(item.style, {
-                        border: `2px solid ${color}`,
-                        padding: '5px 20px',
-                    });
-                } else {
-                    item.classList.remove('activa');
-                    Object.assign(item.style, estiloBase);
-                }
-            });
-        });
-
-        elementosLi.push(li);
-        lista.appendChild(li);
-    });
-    bloque.appendChild(lista);
-
-    // 4. Botón Aceptar
-    const boton = document.createElement('button');
-    boton.textContent = 'Aceptar';
-    Object.assign(boton.style, {
-        backgroundColor: color,
-        color: 'white',
-        border: '2px solid transparent',
-        borderRadius: '5px',
-        marginBottom: '10px',
-        padding: '5px 10px',
-        cursor: 'pointer'
-    });
-
-    boton.addEventListener('mouseenter', () => {
-        if (bloqueado) return;
-        Object.assign(boton.style, {
-            backgroundColor: oscurecer(color, 60),
-            border: '2px solid black',
-        });
-    });
-
-    boton.addEventListener('mouseleave', () => {
-        if (bloqueado) return;
-        Object.assign(boton.style, {
-            backgroundColor: color,
-            border: '2px solid transparent',
-        });
-    });
-
-    boton.addEventListener('click', () => {
-        if (bloqueado) return;
-
-        // Validación opcional si es requerida y no eligió nada
-        if (requerida && opcionSeleccionada === null) {
-            alert('Por favor, selecciona una opción antes de continuar.');
-            return;
-        }
-
-        bloqueado = true;
-
-        // Evaluar respuesta y calcular puntaje
-        const esCorrecta = opcionSeleccionada === indiceCorrecto;
-        puntajeObtenido = esCorrecta ? puntos : 0;
-        bloque.dataset.puntaje = puntajeObtenido.toString();
-
-        // Actualizar estilos de bloqueo en el bloque y botón
-        bloque.style.borderColor = 'gray';
-        bloque.style.borderLeftColor = 'gray';
-        
-        Object.assign(boton.style, {
-            backgroundColor: 'gray',
-            border: '2px solid transparent',
-            cursor: 'default'
-        });
-
-        // Deshabilitar opciones
-        elementosLi.forEach((item) => {
-            item.style.pointerEvents = 'none';
-            item.style.cursor = 'default';
-        });
-
-        // Enviar el puntaje obtenido al callback
-        if (typeof alConfirmar === 'function') {
-            alConfirmar(puntajeObtenido, esCorrecta);
-        }
-    });
-
-    bloque.appendChild(boton);
-    contenedor.appendChild(bloque);
-
-    // Devuelve una función para leer el puntaje en cualquier momento si lo necesitas
-    return {
-        obtenerPuntaje: () => puntajeObtenido
-    };
-}
-*/
-</file>
-
-<file path="src/utils/format-date.js">
-export function formatDate(date, format = 'medium', locale = 'es-SV') {
-  if (!date) return '';
-  const d = new Date(date);
-  if (isNaN(d.getTime())) return 'Fecha inválida';
-
-  const optionsMap = {
-    short: { day: '2-digit', month: '2-digit', year: 'numeric' },
-    medium: { day: 'numeric', month: 'short', year: 'numeric' },
-    long: { day: 'numeric', month: 'long', year: 'numeric' },
-    full: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
-  };
-
-  return new Intl.DateTimeFormat(locale, optionsMap[format] || optionsMap.medium).format(d);
-}
-</file>
-
-<file path="src/utils/index.d.ts">
-// ESQUELETO DE UTILIDAD
-// export declare function nombreDeLaFuncion(parametro1: tipo, parametro2?: tipo): tipoDeRetorno;
-
-export declare function formatDate(date: Date | string | number, format?: 'short' | 'medium' | 'long' | 'full', locale?: string): string;
 </file>
 
 <file path=".gitignore">
@@ -827,16 +451,6 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 </file>
 
-<file path="src/components/index.d.ts">
-// ESQUELETO DE COMPONENTE
-// export declare function nombreDeLaFuncion(parametro1: tipo, parametro2?: tipo): tipoDeRetorn
-</file>
-
-<file path="src/index.js">
-export * from './components/index.js';
-export * from './utils/index.js';
-</file>
-
 <file path="README.md">
 # 🧱 CodeBricks
 
@@ -935,10 +549,8 @@ Compilar para producción: npm run build
 MIT © 2026 Oscar. Hecho con ❤️ para la comunidad educativa.
 </file>
 
-<file path="src/components/index.js">
-//export * from './seleccionUnica.js'
-export * from './titulo.js'
-export * from "./lienzo.js"
+<file path="src/index.js">
+export * from "./clases/componentes/index.js";
 </file>
 
 <file path="vite.config.js">
@@ -969,33 +581,6 @@ export default defineConfig({
     emptyOutDir: true,
   },
 });
-</file>
-
-<file path="index.html">
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CodeBricks - Entorno Local (CSS Separado)</title>
-
-
-</head>
-
-<body>
-  <script type="module">
-    import {Lienzo, Titulo} from './src/index.js'
-    const {contenedor, puntaje, tipo} = Lienzo('Clase');
-    Titulo(contenedor, tipo,{
-        texto: 'S1 C1: Numbers',
-        size: 45,
-        mayuscula: true,
-    })
-  </script>
-</body>
-
-</html>
 </file>
 
 <file path="package.json">
@@ -1044,6 +629,28 @@ export default defineConfig({
     "vite": "^7.0.0"
   }
 }
+</file>
+
+<file path="index.html">
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeBricks - Entorno Local (CSS Separado)</title>
+
+
+</head>
+
+<body>
+  <script type="module">
+    import {Lienzo} from "src/index.js";
+    Lienzo();
+  </script>
+</body>
+
+</html>
 </file>
 
 </files>
