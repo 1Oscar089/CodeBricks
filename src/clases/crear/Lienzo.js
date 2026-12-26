@@ -6,19 +6,19 @@ const estilos = `
   }
   .lienzo{
     display: flex;
-  
     background-color: #ffffff;
     margin: 5px 10px;
-    
+    padding: 10px 10px;
   }
-  @media (min-width: 768px){
+  @media (min-width: 1024px){
     .lienzo{
       margin: 5px 200px;
+      padding: 10px 20px;
     }
   }
 `;
-export function Lienzo(tipo = "clase"){
-  const tipos = ["clase", "tarea", "examen"];
+export function Lienzo(tipo = 'clase'){
+  const tipos = ['clase', 'tarea', 'examen'];
   if (Lienzo.ejecutado || !tipos.includes(tipo)) return;
   Lienzo.ejecutado = true;
   //Normalizar el body y dar estilos al lienzo
