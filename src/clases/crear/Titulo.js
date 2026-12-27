@@ -1,3 +1,10 @@
+/**
+ * @param {HTMLElement} contenedor - Elemento donde se inyecta el titulo.
+ * @param {string} [texto='Titulo'] - Texto del titulo.
+ * @param {string} [posicion='center'] - Alineacion del texto.
+ * @param {string} [color='blue'] - Color del texto.
+ */
+
 const estilos = `
 .titulo{
   width: 100%;
