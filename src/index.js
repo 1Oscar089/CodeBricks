@@ -1,1 +1,1 @@
-export * from './clases/crear/index.js';
+export * from './clases/documento/index.js';
