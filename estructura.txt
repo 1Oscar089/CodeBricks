@@ -1,0 +1,526 @@
+CodeBricks/
+├── public/                              # Archivos estáticos servidos tal cual en producción
+│   ├── manifest.webmanifest             # Manifiesto de PWA (nombre, iconos, display, theme_color)
+│   ├── sw.js                            # Service Worker raíz (caché offline y push)
+│   ├── robots.txt                       # Reglas para buscadores
+│   ├── favicon.ico
+│   └── icons/                           # Iconos instalables (192x192, 512x512, maskable, apple-touch)
+│
+└── src/
+    ├── index.js                         # Exportación maestra (barrel) de toda la librería
+    │
+    ├── ============================================================================
+    ├── 1. NÚCLEO CODEBRICKS (CONTENIDO Y ACTIVIDADES EXISTENTES)
+    ├── ============================================================================
+    │
+    ├── documento/                       # Bloques de contenido, lectura y maquetación de documentos
+    │   ├── index.js
+    │   ├── Lienzo.js                    # Contenedor maestro (activa, inactiva, bloqueada con candado)
+    │   ├── Encabezado.js                # Puntaje (2 decimales), reglas por modo (clase/tarea/examen)
+    │   ├── Titulo.js
+    │   ├── Parrafo.js
+    │   ├── Seccion.js                   # Columnas porcentuales responsivas
+    │   ├── Separador.js
+    │   ├── Lista.js                     # Viñetas, numeradas, definiciones y checklists
+    │   ├── Cita.js                      # Blockquotes y notas editoriales
+    │   ├── Codigo.js                    # Bloques de código con resaltado, líneas y copiar
+    │   ├── Formula.js                   # Renderizado matemático (LaTeX / MathML)
+    │   └── Markdown.js                  # Parser y visor de texto Markdown
+    │
+    ├── actividades/                     # Ejercicios interactivos y evaluables
+    │   ├── index.js
+    │   ├── seleccionUnica.js            # Auto-grid con ResizeObserver y reglas clase/tarea/examen
+    │   ├── seleccionMultiple.js         # Múltiple respuesta con puntaje parcial
+    │   ├── verdaderoFalso.js
+    │   ├── respuestaCorta.js            # Validación exacta, regex o numérica con tolerancia
+    │   ├── respuestaLarga.js            # Ensayo con contador de palabras y guardado automático
+    │   ├── completarEspacios.js         # Fill-in-the-blanks inline
+    │   ├── emparejar.js                  # Relacionar columnas (clic o líneas SVG)
+    │   ├── ordenar.js                   # Ordenar pasos o secuencias (drag & drop / botones)
+    │   ├── clasificar.js                # Arrastrar elementos a categorías/cajas
+    │   ├── tarjetasMemoria.js           # Flashcards giratorias con repaso espaciado
+    │   ├── sopaLetras.js                # Retos lúdicos retro
+    │   ├── crucigrama.js
+    │   ├── cronometroActividad.js       # Temporizador y auto-bloqueo del Lienzo al expirar
+    │   └── resumenResultados.js         # Boleta final, desglose por pregunta y exportación
+    │
+    ├── ui/                              # Controles atómicos base
+    │   ├── index.js
+    │   ├── Boton.js                     # Botón retro personalizable
+    │   ├── IconoBoton.js                # Botón cuadrado solo icono
+    │   ├── GrupoBotones.js              # Segmented control / barra de herramientas
+    │   ├── Enlace.js                    # Links internos SPA, externos y descarga
+    │   ├── Badge.js                     # Etiquetas de estado (Nuevo, Pro, Pendiente)
+    │   ├── Tag.js                       # Chips removibles y filtros
+    │   ├── Avatar.js                    # Foto o iniciales + punto de estado (online/ocupado)
+    │   ├── AvatarGrupo.js               # Avatares apilados con contador "+N"
+    │   ├── Kbd.js                       # Teclas de atajo estilo retro (Ctrl + K)
+    │   ├── Divider.js                   # Separador horizontal/vertical con etiqueta
+    │   ├── Skeleton.js                  # Cargadores fantasma pixelados
+    │   ├── Spinner.js                   # Indicadores de carga retro
+    │   ├── Progreso.js                  # Barras de progreso lineales, por bloques y circulares
+    │   └── IndicadorVivo.js             # Punto parpadeante (En vivo, Grabando, Online)
+    │
+    ├── ============================================================================
+    ├── 2. DISEÑO VISUAL, GRÁFICOS, FIGURAS, CANVAS Y ANIMACIONES
+    ├── ============================================================================
+    │
+    ├── estilos/                         # Sistema de diseño global (Design Tokens)
+    │   ├── index.js
+    │   ├── reset.js                     # Reset CSS base, box-sizing y accesibilidad
+    │   ├── temas.js                     # Temas (claro, oscuro, sepia retro, terminal, alto contraste)
+    │   ├── colores.js                   # Paletas oklch, escalas y variables semánticas
+    │   ├── gradientes.js                # Gradientes lineales, radiales, cónicos y dithering retro
+    │   ├── sombras.js                   # Sombras duras offset retro, elevaciones y pixel-shadows
+    │   ├── bordes.js                    # Grosores, dashed, double, esquinas pixeladas (clip-path)
+    │   ├── espaciado.js                 # Escala de padding, margin y gaps
+    │   ├── tipografia.js                # Cargador de fuentes (Google/locales), escalas y formatearTexto()
+    │   ├── zIndex.js                    # Niveles centralizados (base, sticky, modal, toast, tooltip)
+    │   └── breakpoints.js               # Puntos de quiebre estándar y container queries
+    │
+    ├── iconos/                          # Biblioteca centralizada de SVGs retro (crispEdges)
+    │   ├── index.js                     # Helper Icono(nombre, { tamano, color, trazo, clase })
+    │   ├── ui.js                        # candado, ojoAbierto, ojoCerrado, cerrar, menu, check, mas, menos
+    │   ├── marcas.js                    # google, github, youtube, discord, whatsapp, x, apple, microsoft
+    │   ├── navegacion.js                # inicio, usuario, ajustes, salir, flechas, chevron, externos
+    │   ├── estado.js                    # exito, error, alerta, info, estrella, trofeo, fuego, rayo
+    │   ├── archivos.js                  # carpeta, archivo, pdf, imagen, zip, descarga, subida, nube
+    │   ├── multimedia.js                # play, pause, stop, volumen, mute, camara, microfono, pantalla
+    │   ├── editor.js                    # negrita, cursiva, codigo, enlace, tabla, lista, deshacer, rehacer
+    │   ├── dispositivos.js              # movil, tablet, escritorio, wifi, sinConexion, bateria, impresora
+    │   └── comercio.js                  # carrito, tarjeta, recibo, etiqueta, candadoPago, regalo
+    │
+    ├── figuras/                         # Formas geométricas, marcos, patrones y divisores SVG/CSS
+    │   ├── index.js
+    │   ├── basicas.js                   # Cuadrado, rectángulo, círculo, triángulo, rombo, polígono, estrella
+    │   ├── flechas.js                   # Flechas rectas, curvas, conectores y punteros retro
+    │   ├── marcos.js                    # Marcos decorativos pixel-art, ventanas retro, diplomas, sellos
+    │   ├── burbujas.js                  # Globos de diálogo, pensamiento y tooltips geométricos
+    │   ├── divisores.js                 # Separadores de sección (ondas, zigzag, escalones, bloques)
+    │   ├── patrones.js                  # Fondos SVG repetibles (cuadrícula, puntos, rayas, ladrillos, scanlines)
+    │   ├── insignias.js                 # Escudos, medallas, cintas y listones SVG
+    │   └── pixelArt.js                  # Generador de matrices de píxeles a SVG/CSS
+    │
+    ├── animaciones/                     # Motor de movimiento, CSS keyframes, WAAPI y scroll
+    │   ├── index.js
+    │   ├── entradaSalida.js             # fade, slide, zoom, flip, pop, glitchIn, pixelReveal
+    │   ├── microinteracciones.js        # shake (error), bounce, pulse, blink retro, pressBoton, confetti
+    │   ├── transicionesPagina.js        # View Transitions API y transiciones entre vistas SPA
+    │   ├── scrollReveal.js              # Animaciones activadas por IntersectionObserver al hacer scroll
+    │   ├── parallax.js                  # Capas con profundidad y desplazamiento controlado
+    │   ├── maquinaEscribir.js           # Efecto typewriter con cursor retro parpadeante
+    │   ├── contadorAnimado.js           # Incremento suave de números, puntajes y KPIs
+    │   ├── sprites.js                   # Animación cuadro por cuadro (spritesheets)
+    │   ├── lineaTiempo.js               # Secuenciador de animaciones encadenadas (Web Animations API)
+    │   ├── fisica.js                    # Resortes (spring), inercia, gravedad y rebote ligero
+    │   └── reducirMovimiento.js         # Respeta prefers-reduced-motion automáticamente
+    │
+    ├── canvas/                          # Gráficos 2D, pixel art, partículas, pizarra y WebGL
+    │   ├── index.js
+    │   ├── CanvasBase.js                # Wrapper con soporte HiDPI (devicePixelRatio) y ResizeObserver
+    │   ├── dibujo2D.js                  # Primitivas (líneas, arcos, polígonos, texto, imágenes, pixelado)
+    │   ├── pizarra.js                   # Dibujo libre (lápiz, borrador, colores, deshacer, exportar PNG)
+    │   ├── particulas.js                # Confeti, chispas, nieve, lluvia, explosiones retro
+    │   ├── firmas.js                    # Pad de firma táctil / ratón (exportable a SVG/PNG)
+    │   ├── editorImagenes.js            # Recorte (crop), rotación, filtros (sepia, pixelado, contraste)
+    │   ├── graficadorFunciones.js       # Plano cartesiano y gráficas matemáticas en canvas
+    │   ├── mapasInteractivos.js         # Pan, zoom y pines sobre canvas
+    │   ├── webgl.js                     # Inicializador ligero de WebGL / shaders básicos
+    │   └── exportadorCanvas.js          # Guardar canvas como PNG, JPEG, WebP o Blob
+    │
+    ├── multimedia/                      # Audio, video, imágenes y captura de medios
+    │   ├── index.js
+    │   ├── Imagen.js                    # Lazy load, srcset responsivo, placeholder, fallback y zoom
+    │   ├── VideoPlayer.js               # Reproductor custom retro (velocidad, subtítulos, PiP)
+    │   ├── AudioPlayer.js               # Reproductor de audio / podcast con barra de onda
+    │   ├── GrabadorAudio.js             # Grabación desde micrófono (MediaRecorder API)
+    │   ├── GrabadorPantalla.js          # Captura de pantalla / pestaña (getDisplayMedia)
+    │   ├── Camara.js                    # Vista previa y foto desde cámara (móvil/desktop)
+    │   ├── LectorQR.js                  # Escáner y generador de códigos QR / barras
+    │   ├── GaleriaLightbox.js           # Visor de imágenes/videos a pantalla completa
+    │   └── SintetizadorRetro.js         # Sonidos 8-bit por Web Audio API (acierto, error, clic)
+    │
+    ├── ============================================================================
+    ├── 3. INTERFAZ, FORMULARIOS, DATOS, NAVEGACIÓN Y LAYOUTS
+    ├── ============================================================================
+    │
+    ├── formularios/                     # Entradas de datos y flujos de captura
+    │   ├── index.js
+    │   ├── Input.js                     # text, email, password (con ojito), number, tel, url, search
+    │   ├── Textarea.js                  # Auto-resize y límite de caracteres
+    │   ├── Select.js                    # Select nativo y custom con buscador y multi-selección
+    │   ├── Autocomplete.js              # Combobox con sugerencias asíncronas
+    │   ├── Checkbox.js                  # Simple, grupo y estado indeterminado
+    │   ├── Radio.js                     # Radio clásico y tarjetas seleccionables
+    │   ├── Switch.js                    # Interruptor ON/OFF retro
+    │   ├── Slider.js                    # Control deslizante simple y de rango doble
+    │   ├── DatePicker.js                # Fecha, rango de fechas y calendario emergente
+    │   ├── TimePicker.js                # Selector de hora y duración
+    │   ├── ColorPicker.js               # Selector con paleta retro predefinida y HEX/OKLCH
+    │   ├── FileUpload.js                # Drag & drop, vista previa, validación de tamaño/MIME
+    │   ├── PinInput.js                  # Códigos OTP / verificación de 4-8 dígitos
+    │   ├── Rating.js                    # Estrellas o corazones retro
+    │   ├── TagsInput.js                 # Input que convierte texto en etiquetas al presionar Enter
+    │   ├── RichTextEditor.js            # Editor WYSIWYG ligero (negrita, listas, enlaces)
+    │   ├── Form.js                      # Orquestador con validación, dirty-state y submit
+    │   └── WizardForm.js                # Formularios multipaso con guardado de borrador
+    │
+    ├── componentes/                     # Componentes compuestos de uso diario
+    │   ├── index.js
+    │   ├── Tarjeta.js                   # Card (header, media, body, footer, acciones)
+    │   ├── Alerta.js                    # Banner de estado inline (info, éxito, aviso, error)
+    │   ├── Callout.js                   # Caja de tip, nota, advertencia
+    │   ├── Accordion.js                 # Paneles desplegables simples o múltiples
+    │   ├── Tabs.js                      # Pestañas horizontales, verticales y con iconos
+    │   ├── Collapse.js                  # Contenedor expandible animado
+    │   ├── Carousel.js                  # Carrusel táctil y con controles
+    │   ├── Timeline.js                  # Línea de tiempo vertical/horizontal
+    │   ├── Stepper.js                   # Indicador visual de progreso por etapas
+    │   ├── EmptyState.js                # Estado sin datos con figura retro y CTA
+    │   ├── ErrorState.js                # Pantallas 404, 403, 500, sin red
+    │   ├── StatCard.js                  # Tarjeta métrica KPI + variación porcentual
+    │   ├── TreeView.js                  # Explorador jerárquico de carpetas/temarios
+    │   ├── ComparadorImagen.js          # Slider antes/después
+    │   └── CodigoBarrasQR.js            # Bloque visual de código QR compartible
+    │
+    ├── overlays/                        # Capas flotantes, modales y notificaciones
+    │   ├── index.js
+    │   ├── Modal.js                     # Diálogo centrado con focus-trap y tecla Escape
+    │   ├── ConfirmDialog.js             # Confirmación rápida (Aceptar / Cancelar)
+    │   ├── PromptDialog.js              # Diálogo que solicita un dato
+    │   ├── Drawer.js                    # Panel lateral o inferior deslizable
+    │   ├── BottomSheet.js               # Hoja deslizable táctil estilo app móvil
+    │   ├── ActionSheet.js               # Menú de acciones móvil inferior
+    │   ├── Popover.js                   # Contenido flotante posicionado al elemento
+    │   ├── Tooltip.js                   # Descripción emergente al hover/focus
+    │   ├── Dropdown.js                  # Menú desplegable con teclado
+    │   ├── ContextMenu.js               # Menú contextual con clic derecho
+    │   ├── Toast.js                     # Notificaciones flotantes apilables
+    │   ├── Snackbar.js                  # Aviso inferior con botón "Deshacer"
+    │   ├── CommandPalette.js            # Buscador global de comandos (Ctrl+K / Cmd+K)
+    │   └── Backdrop.js                  # Fondo semitransparente / bloqueo de pantalla cargando
+    │
+    ├── datos/                           # Tablas, listas masivas, tableros y gráficas
+    │   ├── index.js
+    │   ├── Tabla.js                     # Ordenamiento, filtros, selección y vista móvil en cards
+    │   ├── DataGrid.js                  # Grilla avanzada con edición inline y columnas redimensionables
+    │   ├── Paginacion.js                # Paginación numérica, "Cargar más" e infinite scroll
+    │   ├── FiltroBar.js                 # Buscador + selects + chips de filtros activos
+    │   ├── Kanban.js                    # Columnas y tarjetas arrastrables
+    │   ├── Calendario.js                # Vistas mes, semana, día y agenda de eventos
+    │   ├── Gantt.js                     # Cronograma de proyectos o cursos
+    │   ├── ListaVirtual.js              # Virtualización DOM para listas de miles de registros
+    │   └── graficas/                    # Gráficas SVG/Canvas estilo retro
+    │       ├── index.js
+    │       ├── Barra.js
+    │       ├── Linea.js
+    │       ├── Area.js
+    │       ├── Pastel.js
+    │       ├── Radar.js
+    │       ├── MapaCalor.js
+    │       └── Sparkline.js
+    │
+    ├── navegacion/                      # Barras y menús para web, escritorio y móvil
+    │   ├── index.js
+    │   ├── Navbar.js                    # Barra superior responsiva con menú hamburguesa
+    │   ├── Sidebar.js                   # Menú lateral colapsable, multi-nivel y con badges
+    │   ├── Userbar.js                   # Menú de usuario (avatar, rol, puntaje, cerrar sesión)
+    │   ├── Breadcrumb.js                # Ruta jerárquica (Inicio > Unidad > Lección)
+    │   ├── MegaMenu.js                  # Menú desplegable multi-columna
+    │   ├── BottomNav.js                 # Barra inferior fija para apps móviles y PWA
+    │   ├── TopAppBar.js                 # Cabecera móvil (botón atrás, título, acciones)
+    │   ├── TabBar.js                    # Barra de pestañas desplazable
+    │   ├── MenuRail.js                  # Barra lateral compacta solo iconos (desktop/tablet)
+    │   ├── TitleBar.js                  # Barra de ventana personalizada (Electron / Tauri)
+    │   ├── MenuBar.js                   # Menú clásico Archivo / Editar / Ver / Ayuda (desktop)
+    │   ├── StatusBar.js                 # Barra inferior de estado (red, versión, cursor)
+    │   ├── IndiceContenidos.js          # Table of Contents flotante con scroll-spy
+    │   └── Footer.js                    # Pie de página multi-columna
+    │
+    ├── layouts/                         # Estructuras maestras de pantalla (Shells)
+    │   ├── index.js
+    │   ├── AppShell.js                  # Navbar + Sidebar + Main + Footer
+    │   ├── DashboardLayout.js           # Panel administrativo / escolar
+    │   ├── MobileShell.js               # TopAppBar + ScrollArea + BottomNav + SafeArea
+    │   ├── DesktopShell.js              # TitleBar + MenuBar + Sidebar + Split + StatusBar
+    │   ├── DesktopWindow.js             # Ventana flotante movible/redimensionable estilo OS retro
+    │   ├── SplitPane.js                 # Paneles divididos redimensionables (ej. editor + preview)
+    │   ├── AuthLayout.js                # Contenedor centrado para login/registro/recuperación
+    │   ├── DocsLayout.js                # Sidebar izquierda + Contenido + Índice derecha
+    │   ├── Grid.js                      # Grid inteligente con ResizeObserver
+    │   ├── Stack.js                     # HStack / VStack / Center / Spacer
+    │   ├── Masonry.js                   # Cuadrícula tipo ladrillo
+    │   └── Contenedor.js                # Ancho máximo y márgenes adaptables
+    │
+    ├── secciones/                       # Secciones grandes para landing pages y portales
+    │   ├── index.js
+    │   ├── Hero.js                      # Portada principal (título, subtítulo, CTAs, visual)
+    │   ├── Banner.js                    # Banda de aviso superior o promocional
+    │   ├── Caracteristicas.js           # Cuadrícula de features con iconos retro
+    │   ├── BentoGrid.js                 # Cuadrícula asimétrica destacada
+    │   ├── Precios.js                   # Tarjetas de planes con toggle mensual/anual
+    │   ├── Comparativa.js               # Tabla comparativa de funciones
+    │   ├── Testimonios.js               # Reseñas de usuarios o estudiantes
+    │   ├── LogosBar.js                  # Banda de instituciones, marcas o tecnologías
+    │   ├── Estadisticas.js              # Banda de métricas clave
+    │   ├── Galeria.js                   # Galería responsiva
+    │   ├── FAQ.js                       # Preguntas frecuentes
+    │   ├── Equipo.js                    # Tarjetas de docentes / equipo
+    │   ├── Contacto.js                  # Formulario + mapa / redes
+    │   ├── Newsletter.js                # Suscripción por correo
+    │   ├── CTA.js                       # Bloque final de conversión
+    │   └── Changelog.js                 # Historial de versiones
+    │
+    ├── ============================================================================
+    ├── 4. MÓDULOS DE NEGOCIO (SAAS, E-COMMERCE, EDUCACIÓN, COMUNICACIÓN, JUEGOS)
+    ├── ============================================================================
+    │
+    ├── saas/                            # Funcionalidades estándar de productos SaaS
+    │   ├── index.js
+    │   ├── Onboarding.js                # Tour interactivo paso a paso con spotlight
+    │   ├── Configuracion.js             # Cuenta, perfil, seguridad, apariencia, zona de peligro
+    │   ├── Facturacion.js               # Plan actual, facturas, métodos de pago
+    │   ├── Equipos.js                   # Workspaces, invitaciones, roles y permisos
+    │   ├── ApiKeys.js                   # Creación, revocación y copiado de llaves API
+    │   ├── NotificacionesCenter.js      # Bandeja con filtros leídas/no leídas
+    │   ├── ActividadReciente.js         # Feed de auditoría y eventos
+    │   ├── Paywall.js                   # Bloqueo de funciones premium / upgrade
+    │   ├── SoporteWidget.js             # Botón flotante de ayuda / reporte de bugs
+    │   └── CookieBanner.js              # Consentimiento de cookies y privacidad
+    │
+    ├── ecommerce/                       # Tienda en línea y pagos
+    │   ├── index.js
+    │   ├── ProductoCard.js
+    │   ├── ProductoDetalle.js
+    │   ├── CarritoDrawer.js
+    │   ├── Checkout.js
+    │   ├── CuponInput.js
+    │   ├── ListaDeseos.js
+    │   └── PedidoEstado.js
+    │
+    ├── educacion/                       # Módulos LMS / aula virtual (específicos para CodeBricks)
+    │   ├── index.js
+    │   ├── CursoCard.js                 # Progreso, lecciones completadas y acceso
+    │   ├── Temario.js                   # Árbol de unidades, lecciones y estados (bloqueado/completado)
+    │   ├── BoletinNotas.js              # Promedio por clases, tareas y exámenes (2 decimales)
+    │   ├── Certificado.js               # Generador de diploma imprimible / PDF con QR
+    │   ├── Asistencia.js                # Control de asistencia y rachas
+    │   └── Rubrica.js                   # Tabla de criterios de evaluación
+    │
+    ├── comunicacion/                    # Interacción social y en vivo
+    │   ├── index.js
+    │   ├── Chat.js                      # Mensajes, burbujas, adjuntos e indicador "escribiendo..."
+    │   ├── Comentarios.js               # Hilos de comentarios con respuestas y menciones (@usuario)
+    │   ├── Reacciones.js                # Barra de reacciones rápidas retro
+    │   ├── Foro.js                      # Temas, categorías y respuestas aceptadas
+    │   └── Videollamada.js              # UI y control de sala WebRTC (cámara, micro, compartir pantalla)
+    │
+    ├── juegos/                          # Motor ligero para gamificación y minijuegos retro
+    │   ├── index.js
+    │   ├── GameLoop.js                  # Ciclo requestAnimationFrame con deltaTime y pausa
+    │   ├── Colisiones.js                # AABB, círculos y detección de límites
+    │   ├── ControlesJuego.js            # Teclado, gamepad (Gamepad API) y D-Pad táctil móvil
+    │   ├── Tilemap.js                   # Mapas por cuadrícula / escenarios 2D
+    │   ├── PuntajeHUD.js                # Vidas, puntos, combos y barra de energía retro
+    │   ├── Logros.js                    # Sistema de medallas, XP y desbloqueos
+    │   └── Leaderboard.js               # Tabla de posiciones en tiempo real
+    │
+    ├── ============================================================================
+    ├── 5. ARQUITECTURA SPA, PWA, NAVEGADOR, ESCRITORIO Y MÓVIL
+    ├── ============================================================================
+    │
+    ├── spa/                             # Infraestructura de Single Page Application
+    │   ├── index.js
+    │   ├── router.js                    # Enrutador History API / Hash con parámetros dinámicos y 404
+    │   ├── routeGuard.js                # Middleware de rutas (autenticado, rol, estado)
+    │   ├── store.js                     # Estado global reactivo (pub/sub + selectores)
+    │   ├── queryCache.js                # Caché de peticiones, revalidación y estado loading/error
+    │   ├── eventBus.js                  # Bus de eventos desacoplado entre módulos
+    │   ├── lazyLoader.js                # Carga diferida (dynamic import) con fallback
+    │   ├── historial.js                 # Control de pila atrás/adelante y estado de scroll
+    │   └── cicloVida.js                 # Montaje, desmontaje y limpieza de listeners/observers
+    │
+    ├── pwa/                             # Progressive Web App (apps instalables)
+    │   ├── index.js
+    │   ├── serviceWorker.js             # Registro, verificación y comunicación con el SW
+    │   ├── InstallPrompt.js             # Captura beforeinstallprompt y muestra botón "Instalar"
+    │   ├── OfflineBanner.js             # Detector navigator.onLine con banner automático
+    │   ├── UpdatePrompt.js              # Aviso "Nueva versión disponible" + recarga limpia
+    │   ├── SyncQueue.js                 # Cola offline en IndexedDB (Background Sync)
+    │   ├── CacheManager.js              # Estrategias (Cache First, Network First, Stale-While-Revalidate)
+    │   ├── PushNotifications.js         # Permisos, suscripción VAPID y notificaciones locales
+    │   ├── BadgeApp.js                  # Contador en el icono de la app (Badging API)
+    │   ├── WebShare.js                  # Compartir nativo (navigator.share) y Share Target
+    │   └── Shortcuts.js                 # Manejo de accesos rápidos desde el icono instalado
+    │
+    ├── navegador/                       # Wrappers limpios de Web APIs nativas del navegador
+    │   ├── index.js
+    │   ├── geolocalizacion.js           # Geolocation API (posición actual y seguimiento)
+    │   ├── portapapeles.js              # Clipboard API (copiar/pegar texto e imágenes)
+    │   ├── notificaciones.js            # Notification API
+    │   ├── pantallaCompleta.js          # Fullscreen API
+    │   ├── wakeLock.js                  # Screen Wake Lock (evitar que se apague la pantalla)
+    │   ├── voz.js                       # Web Speech API (texto a voz y dictado por voz)
+    │   ├── archivosNativos.js           # File System Access API (abrir/guardar archivos locales)
+    │   ├── red.js                       # Network Information API (velocidad, ahorro de datos)
+    │   ├── bateria.js                   # Battery Status API
+    │   ├── sensores.js                  # Acelerómetro, giroscopio y orientación
+    │   ├── bluetooth.js                 # Web Bluetooth API
+    │   ├── usbSerial.js                 # WebUSB / Web Serial API (hardware, Arduino, robótica)
+    │   ├── broadcast.js                 # BroadcastChannel API (sincronizar pestañas abiertas)
+    │   ├── workers.js                   # Wrapper para Web Workers (procesos pesados en segundo plano)
+    │   ├── wasm.js                      # Cargador de módulos WebAssembly
+    │   ├── observers.js                 # IntersectionObserver, ResizeObserver, MutationObserver
+    │   └── rendimiento.js               # Performance API (Web Vitals: LCP, CLS, INP)
+    │
+    ├── escritorio/                      # Funciones pensadas para apps web-desktop / Electron / Tauri
+    │   ├── index.js
+    │   ├── atajos.js                    # Gestor global de combinaciones de teclado
+    │   ├── dragDrop.js                  # Arrastrar/soltar archivos del SO y elementos internos
+    │   ├── ventanaManager.js            # Sistema de múltiples ventanas flotantes dentro del lienzo
+    │   ├── impresion.js                 # Hoja de estilos @media print y exportación a PDF
+    │   ├── temaSistema.js               # Detección y escucha de prefers-color-scheme
+    │   ├── puenteNativo.js              # Adaptador opcional para IPC de Electron / invoke de Tauri
+    │   └── bandejaNotificacion.js       # Integración con título de pestaña y alertas de escritorio
+    │
+    ├── movil/                           # Funciones para pantallas táctiles, WebView y Capacitor
+    │   ├── index.js
+    │   ├── gestos.js                    # Swipe (izq/der/arriba/abajo), pinch-zoom, long-press, double-tap
+    │   ├── pullToRefresh.js             # Deslizar hacia abajo para recargar
+    │   ├── haptics.js                   # Vibración táctil (navigator.vibrate / Capacitor Haptics)
+    │   ├── safeArea.js                  # Manejo de notch, isla dinámica y barra de gestos
+    │   ├── tecladoVirtual.js            # VisualViewport API para ajustar UI cuando abre el teclado
+    │   ├── orientacion.js               # Screen Orientation API (retrato / paisaje)
+    │   └── puenteMovil.js               # Adaptador opcional para plugins de Capacitor / Cordova
+    │
+    ├── ============================================================================
+    ├── 6. APIS PROPIAS, APIS EXTERNAS, FIREBASE, STORAGE Y TIEMPO REAL
+    ├── ============================================================================
+    │
+    ├── firebase/                        # (Existente) Integración modular con Firebase
+    │   ├── index.js
+    │   ├── initFirebase.js              # Inicialización dinámica desde lista o .env.local
+    │   ├── Auth.js                      # Login/Registro personalizable con correo y Google
+    │   ├── firestore.js                 # CRUD, consultas, paginación y listeners onSnapshot
+    │   ├── storage.js                   # Subida con barra de progreso, URLs y borrado
+    │   ├── functions.js                 # Llamadas a Cloud Functions (httpsCallable)
+    │   ├── realtimeDb.js                # Realtime Database (presencia y datos ultrarrápidos)
+    │   ├── remoteConfig.js              # Feature flags remotos desde Firebase
+    │   ├── analytics.js                 # Registro de eventos personalizados
+    │   └── appCheck.js                  # Protección contra abuso de endpoints
+    │
+    ├── mis-apis/                        # Conexiones a TUS propios backends y microservicios
+    │   ├── index.js
+    │   ├── clienteHttp.js               # Wrapper sobre fetch (baseURL, headers, timeout, retry, abort)
+    │   ├── interceptores.js             # Inyección automática de JWT/Bearer y refresco de token
+    │   ├── graphql.js                   # Cliente ligero para consultas y mutaciones GraphQL
+    │   ├── usuariosApi.js               # Endpoints propios de perfiles y roles
+    │   ├── cursosApi.js                 # Endpoints propios de lecciones y entregas
+    │   ├── calificacionesApi.js         # Envío y consulta de puntajes propios
+    │   ├── archivosApi.js               # Subida multiparte a tu propio servidor / S3
+    │   ├── webhooks.js                  # Utilidades para payloads y firmas de webhooks
+    │   └── mockApi.js                   # Servidor simulado local para desarrollo sin backend
+    │
+    ├── apis-import/                     # Integraciones con APIs externas y de terceros
+    │   ├── index.js
+    │   ├── ia.js                        # Gemini / OpenAI / Anthropic (via proxy seguro)
+    │   ├── pagos.js                     # Stripe, PayPal, Wompi, MercadoPago
+    │   ├── mapas.js                     # Google Maps, Leaflet, OpenStreetMap, Mapbox
+    │   ├── correo.js                    # EmailJS, Resend, Brevo
+    │   ├── mediosNube.js                # Cloudinary, Uploadcare, Imgur
+    │   ├── youtube.js                   # Embeds y metadatos de YouTube / Vimeo
+    │   ├── github.js                    # Repositorios, releases, gists
+    │   ├── calendarioExterno.js         # Google Calendar / generación de archivos .ics
+    │   ├── climaDivisas.js              # APIs públicas de clima, tasas de cambio, países
+    │   └── analiticaExterna.js          # Google Analytics, Plausible, PostHog
+    │
+    ├── almacenamiento/                  # Persistencia local en el navegador
+    │   ├── index.js
+    │   ├── localStorage.js              # Wrapper seguro con prefijo cb_, TTL y JSON
+    │   ├── sessionStorage.js            # Datos temporales de sesión (ej. registro pendiente)
+    │   ├── indexedDB.js                 # Base de datos local para archivos, caché y modo offline
+    │   ├── cookies.js                   # Lectura, escritura y expiración de cookies
+    │   ├── migraciones.js               # Versionado de esquemas locales cuando cambia la app
+    │   └── sincronizador.js             # Sincronización entre localStorage/IndexedDB y nube
+    │
+    ├── tiempo-real/                     # Comunicación bidireccional y colaboración en vivo
+    │   ├── index.js
+    │   ├── websocket.js                 # Cliente WebSocket con reconexión automática y heartbeat
+    │   ├── sse.js                       # Server-Sent Events (streaming de texto o eventos)
+    │   ├── polling.js                   # Consulta periódica inteligente (pausa en pestaña oculta)
+    │   ├── presencia.js                 # Lista de usuarios conectados en la misma sala/documento
+    │   ├── cursoresVivos.js             # Cursores colaborativos sobre el Lienzo
+    │   └── webrtc.js                    # Conexión P2P (datos, audio, video)
+    │
+    ├── ============================================================================
+    ├── 7. SEGURIDAD, ACCESIBILIDAD, SEO, I18N, PLUGINS, PÁGINAS Y UTILIDADES
+    ├── ============================================================================
+    │
+    ├── seguridad/                       # Protección del frontend y datos del usuario
+    │   ├── index.js
+    │   ├── sanitizador.js               # Limpieza de HTML/SVG para prevenir XSS
+    │   ├── cripto.js                    # Web Crypto API (hash SHA-256, AES-GCM, UUID seguros)
+    │   ├── permisos.js                  # Control de acceso por roles y capacidades (RBAC)
+    │   ├── rateLimit.js                 # Limitador de envíos/clics en cliente
+    │   ├── sesionInactiva.js            # Bloqueo o cierre automático por inactividad
+    │   ├── antiTrampa.js                # Detección de cambio de pestaña/copiar en modo examen
+    │   └── captcha.js                   # Integración de Turnstile / reCAPTCHA
+    │
+    ├── accesibilidad/                   # Cumplimiento WCAG / a11y
+    │   ├── index.js
+    │   ├── focusTrap.js                 # Atrapar foco dentro de modales y drawers
+    │   ├── anunciadorAria.js            # Regiones aria-live para lectores de pantalla
+    │   ├── navegacionTeclado.js         # Soporte de flechas, Tab, Enter y Escape en menús/grids
+    │   ├── skipLinks.js                 # Enlace "Saltar al contenido principal"
+    │   └── contraste.js                 # Calculadora automática de ratio de contraste WCAG
+    │
+    ├── seo/                             # Metadatos y posicionamiento en buscadores/redes
+    │   ├── index.js
+    │   ├── metaTags.js                  # Actualización dinámica de title, description, canonical
+    │   ├── openGraph.js                 # Tarjetas de vista previa (WhatsApp, Facebook, X/Twitter)
+    │   └── datosEstructurados.js        # Generador de JSON-LD (Course, Article, FAQ, Product)
+    │
+    ├── i18n/                            # Internacionalización y localización
+    │   ├── index.js
+    │   ├── traductor.js                 # Función t('clave', params) y cambio dinámico de idioma
+    │   ├── diccionarios/                # Archivos es.js, en.js, etc.
+    │   ├── formatosLocales.js           # Intl.NumberFormat (moneda), Intl.DateTimeFormat, plurales
+    │   └── direccionTexto.js            # Soporte LTR / RTL
+    │
+    ├── plugins/                         # Sistema de extensibilidad de CodeBricks
+    │   ├── index.js
+    │   ├── registroPlugins.js           # API usar(plugin) con hooks de ciclo de vida
+    │   └── hooks.js                     # Puntos de extensión (antesDeCalificar, alCambiarTema, etc.)
+    │
+    ├── paginas/                         # Vistas / controladores completos de tu aplicación
+    │   ├── index.js
+    │   ├── inicio.js
+    │   ├── auth.js
+    │   ├── dashboard.js                 # Panel principal y manejo de perfil en Firestore
+    │   ├── perfil.js
+    │   ├── curso.js
+    │   ├── configuracion.js
+    │   └── error404.js
+    │
+    ├── utilidades/                      # Helpers puros sin dependencias de UI
+    │   ├── index.js
+    │   ├── dom.js                       # Crear nodos, inyectar CSS único, delegación de eventos
+    │   ├── formato.js                   # Puntajes a 2 decimales, slugs, capitalización, texto plano
+    │   ├── validacion.js                # Correo, contraseñas, DUI/teléfonos, URLs, rangos
+    │   ├── fecha.js                     # Formatos, diferencias, "hace 5 minutos", zonas horarias
+    │   ├── array.js                     # mezclarArray (Fisher-Yates), agrupar, ordenar, únicos
+    │   ├── objeto.js                    # deepClone, deepMerge, omit, pick
+    │   ├── numero.js                    # clamp, lerp, redondeo seguro, porcentajes, aleatorios
+    │   ├── async.js                     # debounce, throttle, retry, sleep, cola de promesas
+    │   ├── url.js                       # Query params, rutas absolutas/relativas
+    │   ├── exportacion.js               # Descargar JSON, CSV, TXT, Excel básico o Blob
+    │   └── deteccionEntorno.js          # Detectar móvil, escritorio, PWA instalada, navegador, SO
+    │
+    └── devtools/                        # Herramientas exclusivas para desarrollo y depuración
+        ├── index.js
+        ├── logger.js                    # Logs con niveles y colores solo en modo dev
+        ├── panelDebug.js                # Panel flotante (limpiar localStorage, cambiar modo/estado)
+        ├── fpsMonitor.js                # Contador de FPS para animaciones y canvas
+        ├── mockData.js                  # Generador de usuarios, preguntas y puntajes falsos
+        ├── featureFlags.js              # Activar/desactivar funciones en pruebas
+        └── pruebasUi.js                 # Helpers para inspeccionar componentes en sandbox

@@ -6,9 +6,7 @@ export default defineConfig({
     lib: {
       entry: {
         index: resolve(import.meta.dirname, 'src/index.js'),
-        'components/index': resolve(import.meta.dirname, 'src/components/index.js'),
         'utils/index': resolve(import.meta.dirname, 'src/utils/index.js'),
-        // 'games/index': resolve(import.meta.dirname, 'src/games/index.js'), // Ejemplo futuro
       },
       formats: ['es'],
       fileName: (format, entryName) => `${entryName}.js`,

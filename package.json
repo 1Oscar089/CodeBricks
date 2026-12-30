@@ -16,10 +16,6 @@
       "import": "./dist/index.js",
       "require": "./dist/codebricks.umd.js"
     },
-    "./components": {
-      "types": "./dist/components/index.d.ts",
-      "import": "./dist/components/index.js"
-    },
     "./utils": {
       "types": "./dist/utils/index.d.ts",
       "import": "./dist/utils/index.js"
@@ -31,7 +27,7 @@
   "jsdelivr": "./dist/codebricks.umd.js",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --config vite.umd.config.js && cp src/index.d.ts dist/ && mkdir -p dist/components dist/utils && cp src/components/index.d.ts dist/components/ && cp src/utils/index.d.ts dist/utils/",
+    "build": "vite build && vite build --config vite.umd.config.js && cp src/index.d.ts dist/ && mkdir -p dist/utils && cp src/utils/index.d.ts dist/utils/",
     "preview": "vite preview"
   },
   "keywords": [
@@ -42,5 +38,8 @@
   "license": "MIT",
   "devDependencies": {
     "vite": "^7.0.0"
+  },
+  "dependencies": {
+    "firebase": "^13.5.1"
   }
 }

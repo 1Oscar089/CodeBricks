@@ -1,0 +1,62 @@
+const TOKEN_KEY = 'API_TOKEN';
+
+function auth(token) {
+  const expected = PropertiesService.getScriptProperties().getProperty(TOKEN_KEY);
+  if (!expected || token !== expected) throw new Error('Unauthorized');
+}
+
+function exec(target, method, args = [], spreadsheetId) {
+  const ss = spreadsheetId ? SpreadsheetApp.openById(spreadsheetId) : SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = target.sheet ? ss.getSheetByName(target.sheet) : ss.getActiveSheet();
+  const obj = target.range ? sheet.getRange(target.range) : target.sheet ? sheet : ss;
+  if (typeof obj[method] !== 'function') throw new Error('Invalid method');
+  return obj[method](...args);
+}
+
+function doPost(e) {
+  try {
+    const { token, target = {}, method, args = [], spreadsheetId } = JSON.parse(e.postData.contents);
+    auth(token);
+    const data = exec(target, method, args, spreadsheetId);
+    return out({ ok: true, data });
+  } catch (err) {
+    return out({ ok: false, error: err.message });
+  }
+}
+
+function out(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+
+//Ejemplo js
+const API_URL = 'https://script.google.com/macros/s/.../exec';
+const TOKEN = 'TU_TOKEN_LARGO_AQUI';
+
+async function gs(target, method, args = [], spreadsheetId) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    body: JSON.stringify({ token: TOKEN, target, method, args, spreadsheetId })
+  });
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error);
+  return json.data;
+}
+
+// Hojas
+await gs({}, 'insertSheet', ['Ventas']);
+await gs({ sheet: 'Ventas' }, 'setName', ['Ventas2026']);
+await gs({}, 'deleteSheet', [/* Sheet object no viaja por JSON; usa getSheetByName en tu wrapper si borras por nombre */]);
+
+// Celdas
+await gs({ sheet: 'Ventas2026', range: 'A1:B2' }, 'setValues', [[['Item', 'Total'], ['Cable', 10]]]);
+await gs({ sheet: 'Ventas2026', range: 'B2' }, 'clearContent', []);
+
+// Filas
+await gs({ sheet: 'Ventas2026' }, 'insertRowsBefore', [2, 1]);
+await gs({ sheet: 'Ventas2026' }, 'deleteRows', [2, 1]);
+
+// Columnas
+await gs({ sheet: 'Ventas2026' }, 'insertColumnsAfter', [2, 1]);
+await gs({ sheet: 'Ventas2026' }, 'deleteColumns', [3, 1]);

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeBricks - Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <main></main>
+
+  <script type="module">
+    import { Lienzo, Titulo, Parrafo, Boton } from './src/index.js';
+    import { initFirebase } from './src/firebase/index.js';
+    import { onAuthStateChanged, signOut } from 'firebase/auth';
+
+    const { auth } = await initFirebase(null, ['auth']);
+
+    const lienzo = Lienzo({ id: 'dashboard-temp', tipo: 'clase', estado: 'activa' });
+    const cont = lienzo.contenedor;
+
+    Titulo(cont, 'Dashboard temporal', { posicion: 'center', tamanio: 2 });
+
+    const info = Parrafo(cont, 'Verificando sesión...', {
+      tamanio: 14,
+      fondo: '#fffdf7',
+      borde: '#1e293b',
+      anchoBorde: '2px',
+      relleno: '12px',
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      info.innerHTML =
+        `Sesión activa<br>` +
+        `<strong>UID:</strong> ${user.uid}<br>` +
+        `<strong>Correo:</strong> ${user.email || 'Sin correo'}<br>` +
+        `<strong>Nombre:</strong> ${user.displayName || 'Sin nombre'}`;
+    });
+
+    Boton(cont, {
+      texto: 'Cerrar sesión',
+      color: '#dc2626',
+      colorTexto: '#ffffff',
+      borde: '#7f1d1d',
+      alto: 40,
+      accion: async () => {
+        await signOut(auth);
+        window.location.href = 'index.html';
+      },
+    });
+  </script>
+</body>
+
+</html>
