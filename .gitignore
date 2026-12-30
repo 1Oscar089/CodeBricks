@@ -23,5 +23,3 @@ Thumbs.db
 
 # Empaquetados temporales de npm
 *.tgz
-
-package-lock.json
