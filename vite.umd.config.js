@@ -7,13 +7,17 @@ export default defineConfig({
       entry: resolve(import.meta.dirname, 'src/index.js'),
       name: 'CodeBricks',
       formats: ['umd'],
-      fileName: () => `codebricks.umd.js`,
+      fileName: () => 'codebricks.umd.js',
     },
     rollupOptions: {
+      external: [/^firebase(\/.*)?$/],
       output: {
-        assetFileNames: (assetInfo) => {
-          if (assetInfo.name && assetInfo.name.endsWith('.css')) return 'codebricks.css';
-          return assetInfo.name;
+        globals: {
+          'firebase/app': 'firebaseApp',
+          'firebase/auth': 'firebaseAuth',
+          'firebase/firestore': 'firebaseFirestore',
+          'firebase/storage': 'firebaseStorage',
+          'firebase/analytics': 'firebaseAnalytics',
         },
       },
     },

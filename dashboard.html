@@ -6,58 +6,181 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CodeBricks - Dashboard</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: oklch(0.955 0.025 85);
+      color: #1e293b;
+      min-height: 100dvh;
+    }
+    @media (max-width: 768px) {
+      .cb-header-titulo {
+        font-size: 1.05rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
   </style>
 </head>
 
 <body>
-  <main></main>
-
   <script type="module">
-    import { Lienzo, Titulo, Parrafo, Boton } from './src/index.js';
-    import { initFirebase } from './src/firebase/index.js';
-    import { onAuthStateChanged, signOut } from 'firebase/auth';
+    import {
+      initFirebase, authCorreo, authNombre, sesion, cerrarSesion,
+      comparar, crear, normalizarIdDoc, rol, extraerNIE,
+      condicionEstudiante, condicionDocente, Layout, Header, Content,
+      Modal, Titulo, Caja, Formulario, Input, Grados, Boton,
+      Tarjeta, GrupoTarjetas, Icono, obtenerFoto, notificacionPush, formatearTexto,
+    } from './src/index.js';
 
-    const { auth } = await initFirebase(null, ['auth']);
+    const LISTA_GRADOS = [
+      '7° A', '7° B', '8° A', '8° B', '9° A', '9° B',
+      '1° Bachillerato', '2° Bachillerato',
+    ];
 
-    const lienzo = Lienzo({ id: 'dashboard-temp', tipo: 'clase', estado: 'activa' });
-    const cont = lienzo.contenedor;
+    const SECCIONES_DASHBOARD = [
+      { titulo: 'Clases', icono: 'clases', ruta: 'clases.html' },
+      { titulo: 'Tareas', icono: 'tareas', ruta: 'tareas.html' },
+      { titulo: 'Exámenes', icono: 'examenes', ruta: 'examenes.html' },
+      { titulo: 'Consola', icono: 'consola', ruta: 'consola.html', roles: ['docente'] },
+    ];
 
-    Titulo(cont, 'Dashboard temporal', { posicion: 'center', tamanio: 2 });
+    await initFirebase(null, ['auth', 'db']);
 
-    const info = Parrafo(cont, 'Verificando sesión...', {
-      tamanio: 14,
-      fondo: '#fffdf7',
-      borde: '#1e293b',
-      anchoBorde: '2px',
-      relleno: '12px',
-    });
+    sesion({
+      obtenerRol: (user) =>
+        rol(
+          [
+            { nombre: 'estudiante', condicion: condicionEstudiante },
+            { nombre: 'docente', condicion: condicionDocente },
+          ],
+          { correo: user.email || '' },
+          'docente'
+        ),
+      alCambiar: async (user, datosSesion) => {
+        if (!user) { window.location.href = 'index.html'; return; }
 
-    onAuthStateChanged(auth, (user) => {
-      if (!user) {
-        window.location.href = 'index.html';
-        return;
-      }
+        const correo = authCorreo() || datosSesion.correo;
+        const nombre = authNombre() || datosSesion.nombre;
+        const esEstudiante = datosSesion.rol === 'estudiante';
 
-      info.innerHTML =
-        `Sesión activa<br>` +
-        `<strong>UID:</strong> ${user.uid}<br>` +
-        `<strong>Correo:</strong> ${user.email || 'Sin correo'}<br>` +
-        `<strong>Nombre:</strong> ${user.displayName || 'Sin nombre'}`;
-    });
+        Layout(document.body, {
+          alto: '100dvh',
+          partes: [
+            Header({
+              alto: 64,
+              fijo: true,
+              contenido: [
+                Titulo('CodeBricks Dashboard', { tamanio: 2, color: '#1e293b', posicion: 'left', clase: 'cb-header-titulo' }),
+                Caja({
+                  encoger: false,
+                  contenido: [
+                    obtenerFoto(),
+                    Boton({
+                      texto: 'Salir',
+                      fondo: '#dc2626',
+                      borde: '#7f1d1d',
+                      alto: 38,
+                      relleno: '0 14px',
+                      formatearTexto,
+                      estados: { hover: { fondo: '#b91c1c' }, disabled: { texto: '...' } },
+                      accion: async (_ev, btnApi) => {
+                        btnApi.deshabilitar();
+                        await cerrarSesion({ redirigirA: 'index.html' });
+                      },
+                    }),
+                  ],
+                }),
+              ],
+            }),
+            Content({
+              relleno: '24px',
+              gap: 20,
+              contenido: [
+                Titulo(`Bienvenido, ${nombre || correo}`, { tamanio: 1, color: '#1e293b', posicion: 'left' }),
+                GrupoTarjetas({
+                  columnas: 3,
+                  columnasMovil: 1,
+                  gap: 16,
+                  contenido: SECCIONES_DASHBOARD.map((sec) =>
+                    Tarjeta({
+                      ruta: sec.ruta,
+                      roles: sec.roles,
+                      relleno: '24px',
+                      alineacion: 'center',
+                      contenido: [
+                        (cardEl) => cardEl.insertAdjacentHTML('beforeend', Icono(sec.icono, { tamano: 32, color: '#1e293b' })),
+                        Titulo(sec.titulo, { tamanio: 2, color: '#1e293b', posicion: 'center' }),
+                      ],
+                    })
+                  ),
+                }),
+              ],
+            }),
+          ],
+        });
 
-    Boton(cont, {
-      texto: 'Cerrar sesión',
-      color: '#dc2626',
-      colorTexto: '#ffffff',
-      borde: '#7f1d1d',
-      alto: 40,
-      accion: async () => {
-        await signOut(auth);
-        window.location.href = 'index.html';
+        const yaExiste = await comparar({ coleccion: 'usuarios', campo: 'correo', valor: correo });
+        if (yaExiste) return;
+
+        Modal({
+          ancho: '420px',
+          mostrarCerrar: false,
+          cerrarAlFondo: false,
+          cerrarConEscape: false,
+          destruirAlCerrar: true,
+          contenido: (cuerpo, apiModal) => {
+            Titulo(cuerpo, 'Completa tu perfil', { tamanio: 2, color: '#1e293b', posicion: 'left' });
+
+            Formulario(cuerpo, {
+              contenido: [
+                Input({ nombre: 'nombre', etiqueta: 'Nombre completo', placeholder: 'Tu nombre completo', valor: () => authNombre(), requerido: true, formatearTexto }),
+                Input({ nombre: 'correo', etiqueta: 'Correo electrónico', tipo: 'email', valor: () => authCorreo(), deshabilitado: true, formatearTexto }),
+                Input({ nombre: 'rol', etiqueta: 'Rol', valor: datosSesion.rol, deshabilitado: true, formatearTexto }),
+                ...(esEstudiante ? [
+                  Input({ nombre: 'nie', etiqueta: 'NIE', valor: () => extraerNIE(authCorreo()), deshabilitado: true, formatearTexto }),
+                  Grados({ nombre: 'grado', etiqueta: 'Grado', opciones: LISTA_GRADOS, requerido: true, formatearTexto }),
+                ] : []),
+                Caja({
+                  direccion: 'columna',
+                  gap: 8,
+                  margen: '8px 0 0 0',
+                  contenido: [
+                    Boton({ tipo: 'submit', texto: 'Guardar', ancho: '100%', alto: 42, formatearTexto, estados: { hover: { fondo: '#334155' }, disabled: { texto: 'Guardando...' } } }),
+                    Boton({
+                      texto: 'Salir',
+                      fondo: '#dc2626',
+                      borde: '#7f1d1d',
+                      ancho: '100%',
+                      alto: 42,
+                      formatearTexto,
+                      estados: { hover: { fondo: '#b91c1c' }, disabled: { texto: 'Saliendo...' } },
+                      accion: async (_ev, btnApi) => {
+                        btnApi.deshabilitar();
+                        await cerrarSesion({ redirigirA: 'index.html' });
+                      },
+                    }),
+                  ],
+                }),
+              ],
+              alEnviar: async (datos) => {
+                const res = await crear({
+                  coleccion: 'usuarios',
+                  documento: normalizarIdDoc(datos.nombre),
+                  valor: datos,
+                });
+                if (res.ok) {
+                  notificacionPush({ texto: 'Perfil guardado correctamente.', fondo: '#15803d', borde: '#14532d', formatearTexto });
+                  apiModal.cerrar();
+                } else {
+                  notificacionPush({ texto: 'Error al guardar en Firestore.', fondo: '#dc2626', borde: '#7f1d1d', formatearTexto });
+                }
+              },
+            });
+          },
+        });
       },
     });
   </script>

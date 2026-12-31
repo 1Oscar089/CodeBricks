@@ -1,12 +1,7 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 
-/**
- * Construye el objeto de configuración de Firebase a partir de una lista posicional
- * o de las variables de entorno en `.env.local` (Vite: import.meta.env).
- *
- * Orden de la lista:
- * [apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId, measurementId?]
- */
+let instanciaDefault = null;
+
 function normalizarConfig(configLista) {
   if (Array.isArray(configLista) && configLista.length >= 6) {
     const [
@@ -44,13 +39,10 @@ function normalizarConfig(configLista) {
   };
 }
 
-/**
- * Inicializa Firebase de forma modular y devuelve solo las herramientas solicitadas.
- *
- * @param {string[]} [configLista] - Lista posicional con los valores del SDK. Si se omite, lee `.env.local`.
- * @param {Array<'auth'|'firestore'|'storage'|'analytics'>} [herramientas=[]] - Herramientas a inicializar.
- * @returns {Promise<{ app: import('firebase/app').FirebaseApp, auth?: any, db?: any, storage?: any, analytics?: any }>}
- */
+export function obtenerFirebase(firebase = null) {
+  return firebase || instanciaDefault;
+}
+
 export async function initFirebase(configLista = null, herramientas = []) {
   const firebaseConfig = normalizarConfig(configLista);
 
@@ -87,5 +79,6 @@ export async function initFirebase(configLista = null, herramientas = []) {
     }
   }
 
+  instanciaDefault = resultado;
   return resultado;
 }

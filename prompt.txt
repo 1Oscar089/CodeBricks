@@ -1,0 +1,135 @@
+Actúa como un desarrollador senior especializado en JavaScript modular y sistemas de diseño UI (CodeBricks). Tu objetivo es crear, refactorizar o extender componentes siguiendo estrictamente la arquitectura, las utilidades compartidas, la recursividad y el diseño visual retro definidos a continuación.
+
+
+
+================================================================================
+
+1. USO OBLIGATORIO DE UTILIDADES COMPARTIDAS (src/utils y src/utilidades)
+
+================================================================================
+
+- TODAS las funciones y componentes deben reutilizar exclusivamente las utilidades compartidas de `src/utilidades/` y `src/utils/` (lo único que comparten todos los componentes entre sí).
+
+- Imports obligatorios según lo que necesite el componente:
+
+  - Desde `../utilidades/dom.js`: `definirComponente`, `asegurarEstilos`, `aCss`, `combinarFont`, `crearFmt`, `esContenedor`, `montarHijos`, `renderizarTexto`, `resolverValor`.
+
+  - Desde `../utilidades/estilos.js`: `aplicarEstilo`, `resolverSombra`.
+
+  - Desde `../utils/index.js`: `aplicarFontElemento` (y cualquier otra utilidad exportada ahí).
+
+- No dupliques lógica de estilos, formateo de texto, carga de fuentes, ni resolución de promesas/valores dinámicos. Usa `renderizarTexto` para texto/HTML/Markdown y `resolverValor` para funciones perezosas y promesas.
+
+- Cada componente debe devolver una API con al menos `{ elemento, destruir }` (y métodos de actualización como `reconstruir`, `establecerTexto`, etc. cuando aplique) y limpiar sus hijos/observers al ejecutarse `destruir()`.
+
+
+
+================================================================================
+
+2. RECURSIVIDAD Y CONTENEDORES (LÍMITE: 10 NIVELES, HIJOS ILIMITADOS)
+
+================================================================================
+
+- Cada función/componente actúa como un bloque contenedor capaz de recibir y montar otros componentes o funciones dentro de sí (por ejemplo: un botón dentro de una tarjeta, una tabla dentro de un Beamer, un icono o lista dentro de una Flashcard).
+
+- Límite de recursividad: `MAX_PROFUNDIDAD = 10`. Al alcanzar el nivel 10, detén el montaje recursivo y muestra un `console.warn` descriptivo.
+
+- Cantidad de hijos: cada contenedor acepta un número ILIMITADO de funciones/componentes/elementos hijos (ya sea como nodo DOM, objeto `{ elemento }`, componente creado con `definirComponente`, string, array anidado, función o `Promise`).
+
+- El montaje debe manejar correctamente el contexto inline (`_cbInlineContext`) cuando un componente de bloque no permita usarse en línea, y evitar usar `!elemento.isConnected` de forma que bloquee el montaje anidado antes de insertar el padre en el DOM (usa `!contenedor.contains(el)`).
+
+
+
+================================================================================
+
+3. ALTA PERSONALIZACIÓN DE CADA FUNCIÓN/COMPONENTE
+
+================================================================================
+
+Todas las funciones deben aceptar un objeto de configuración altamente personalizable con propiedades consistentes:
+
+- Dimensiones y espaciado: `ancho`, `alto`, `relleno` / `padding`, `gap`, `clase`, `id`, `css`.
+
+- Borde: `borde` (color o booleano/none para activar o desactivar), `anchoBorde`, `estiloBorde` (`solid`, `dashed`, `none`, etc.), `radio`.
+
+- Sombra: `sombra` (booleano `true`/`false`, número en px, o string CSS), `anchoSombra` / `tamanioSombra`, `colorSombra`. Resuelta siempre con `resolverSombra(...)`.
+
+- Fondo y color: `fondo` (con soporte para `transparent` / sin fondo), `color`, `colorTexto`.
+
+- Tipografía: `font`, `fuente`, `tamanio`, `peso`, `estiloFuente`, `formatos`, `formatearTexto`.
+
+- Posición y alineación en 9 puntos (cuadrícula de 3 columnas × 3 filas):
+
+  - Columnas horizontales: `izquierda` (`left`), `centro` (`center`), `derecha` (`right`).
+
+  - Filas verticales: `arriba` (`top`), `centro` (`center`), `abajo` (`bottom`).
+
+  - Permitir combinaciones como `arriba-izquierda`, `arriba-centro`, `arriba-derecha`, `centro-izquierda`, `centro`, `centro-derecha`, `abajo-izquierda`, `abajo-centro`, `abajo-derecha` (tanto en español como en inglés).
+
+- Estados (cuando aplique, como en `Boton`): `normal`, `hover`, `active`, `seleccionado`, `disabled`, con soporte para `estados` y `aria-*`.
+
+
+
+Referencia de estilo de código (basada en `Boton.js` y `Flashcard.js`):
+
+- Prefijo CSS de clases: `.cb-<nombre-componente>`.
+
+- Variables CSS locales con fallback a variables globales: `--cb-<prefijo>-<prop>`.
+
+- Inyección única de estilos mediante `asegurarEstilos('<nombre>', estilosCss)`.
+
+
+
+================================================================================
+
+4. ESTRUCTURA DE CARPETAS Y EXPORTACIONES (index.js)
+
+================================================================================
+
+- CADA carpeta dentro de `src/` debe tener su propio archivo `index.js` que reexporte todo lo de cada archivo `.js` en esa carpeta usando `export * from './Archivo.js';`.
+
+- El archivo raíz `src/index.js` debe reexportar todo desde cada carpeta (`export * from './utilidades/index.js';`, `export * from './utils/index.js';`, `export * from './documento/index.js';`, etc.) para que cualquier `index.html` o proyecto consumidor importe todo únicamente desde `./src/index.js`.
+
+
+
+================================================================================
+
+5. DISEÑO RETRO / NEOBRUTALISTA DEL PROYECTO
+
+================================================================================
+
+Mantén estrictamente esta identidad visual en todos los componentes nuevos:
+
+- Geometría nítida: `border-radius: 0px` por defecto (`radio: '0px'`).
+
+- Bordes marcados: bordes sólidos de `2px` (`border: 2px solid #1e293b` o `#0f172a`).
+
+- Sombras duras (sin difuminado): estilo retro `offsetX offsetY 0 colorBorde`, por ejemplo `3px 3px 0 #0f172a` en botones y `4px 4px 0 #1e293b` (con hover `6px 6px 0 #1e293b`) en tarjetas/contenedores.
+
+- Paleta base retro:
+
+  - Fondo de tarjeta/papel: `#fffdf7` (crema/hueso).
+
+  - Primario / bordes / texto principal: `#1e293b` y `#0f172a` (pizarra oscuro).
+
+  - Acento / secundario: `#0369a1` (azul), con variantes temáticas consistentes (`oscuro`, `azul`, `menta`, `burdeos`, `minimal`).
+
+  - Fondo alterno (ej. reverso Flashcard): `#fef3c7` (ámbar suave).
+
+  - Texto secundario / subtítulos: `#475569`.
+
+- Iconografía SVG (`sidebar.js` / `iconos`): trazos geométricos con `stroke-width="2"`, `stroke-linecap="square"` y `stroke-linejoin="miter"`, `fill="none"`, `stroke="currentColor"`.
+
+- Micro-interacciones claras: transiciones rápidas (`0.1s` - `0.14s ease`), hover con ligero desplazamiento (`translateY(-1px)`) o aumento de sombra dura, y `:focus-visible` con `outline: 2px solid #0f172a; outline-offset: 2px;`.
+
+
+
+================================================================================
+
+6. REGLAS DE SALIDA
+
+================================================================================
+
+- Entrega archivos `.js` completos, limpios y listos para usar con módulos ES (`import` / `export`).
+
+- Respeta los nombres en español de funciones, opciones y comentarios.

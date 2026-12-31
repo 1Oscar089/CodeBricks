@@ -1,68 +1,345 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CodeBricks - Ingresar</title>
+  <title>Demo de Beamer — CodeBricks</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 0;
+      padding: 24px 16px 40px;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .barra-demo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #ffffff;
+      border: 2px solid #1e293b;
+      box-shadow: 4px 4px 0 #1e293b;
+    }
+    .barra-demo label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .barra-demo select,
+    .barra-demo button {
+      padding: 5px 10px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border: 2px solid #1e293b;
+      background: #fffdf7;
+      color: #1e293b;
+      cursor: pointer;
+    }
+    .barra-demo button:hover {
+      background: #e2e8f0;
+    }
+    .estado-demo {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+    }
+    #contenedor-beamer {
+      width: 100%;
     }
   </style>
 </head>
-
 <body>
+  <main class="app">
+    <section class="barra-demo" aria-label="Controles de la demo">
+      <label>
+        Estilo:
+        <select id="select-estilo">
+          <option value="clasico" selected>Clásico</option>
+          <option value="retro">Retro</option>
+          <option value="metropolis">Metropolis</option>
+        </select>
+      </label>
+
+      <label>
+        Tema de color:
+        <select id="select-tema">
+          <option value="clasico" selected>Clásico</option>
+          <option value="retro">Retro</option>
+          <option value="metropolis">Metropolis</option>
+          <option value="oscuro">Oscuro</option>
+          <option value="menta">Menta</option>
+          <option value="burdeos">Burdeos</option>
+          <option value="crane">Crane</option>
+          <option value="pizarra">Pizarra (custom)</option>
+        </select>
+      </label>
+
+      <button type="button" id="btn-actualizar-slot">Cambiar slot</button>
+      <button type="button" id="btn-agregar-slide">Agregar diapositiva</button>
+      <button type="button" id="btn-inicio">Ir al inicio</button>
+
+      <span class="estado-demo" id="estado-demo"></span>
+    </section>
+
+    <div id="contenedor-beamer"></div>
+  </main>
+
   <script type="module">
-    import { initFirebase } from './src/firebase/index.js';
-    import { Auth } from './src/firebase/Auth.js';
+    import { Beamer, Tabla, Titulo, font } from './src/index.js';
 
-    const firebase = await initFirebase(null, ['auth']);
+    // 1. Extensiones estáticas registradas antes de instanciar Beamer
+    Beamer.registrarComando({
+      nombre: 'badge',
+      args: 1,
+      render: ([texto]) =>
+        `<span style="display:inline-block;padding:1px 7px;background:#fef08a;color:#1e293b;border:1px solid #1e293b;font-size:0.85em;font-weight:700;">${texto}</span>`,
+    });
 
-    await Auth({
-  contenedor: document.body,
-  firebase,
-  titulo: 'CodeBricks · Acceso',
-  metodos: ['correo', 'google'],
-  acciones: ['ingresar', 'registrarse'],
-  redirigirA: 'dashboard.html',
-  camposRegistro: [
-    {
-      nombre: 'nombre',
-      etiqueta: 'Nombre completo',
-      tipo: 'text',
-      placeholder: 'Ej. María López',
-      requerido: true,
-    },
-    {
-      nombre: 'fechaNacimiento',
-      etiqueta: 'Fecha de nacimiento',
-      tipo: 'date',
-      requerido: true,
-    },
-    {
-      nombre: 'edad',
-      etiqueta: 'Edad',
-      tipo: 'number',
-      min: 5,
-      max: 100,
-      placeholder: '18',
-      requerido: false,
-    },
-    {
-      nombre: 'grado',
-      etiqueta: 'Grado o nivel',
-      tipo: 'select',
-      opciones: ['Básico', 'Intermedio', 'Avanzado'],
-      requerido: true,
-    },
-  ],
-  alAutenticar: (usuario, modo, datosRegistro) => {
-    console.log('Autenticado:', { uid: usuario.uid, modo, datosRegistro });
-  },
-});
+    Beamer.registrarEntorno({
+      nombre: 'nota',
+      opcional: true,
+      args: 0,
+      render: (cuerpo, { opt, compilar, procesar }) => {
+        const html = compilar(cuerpo).trim();
+        const titulo = opt ? `<strong>${procesar(opt)}:</strong> ` : '';
+        if (titulo && html.startsWith('<p class="cb-beamer-p">')) {
+          return `<div class="cb-beamer-quote">${html.replace('<p class="cb-beamer-p">', `<p class="cb-beamer-p">${titulo}`)}</div>`;
+        }
+        return `<div class="cb-beamer-quote">${titulo}${html}</div>`;
+      },
+    });
+
+    Beamer.registrarColorTema('pizarra', {
+      primario: '#0f172a',
+      primarioTexto: '#f8fafc',
+      secundario: '#475569',
+      acento: '#0ea5e9',
+      fondoDiapositiva: '#f8fafc',
+      texto: '#0f172a',
+      borde: '#0f172a',
+      alerta: '#e11d48',
+      ejemplo: '#059669',
+    });
+
+    Beamer.registrarTema('pizarra', {
+      layout: 'metropolis',
+      color: 'pizarra',
+      navTop: true,
+      redondeado: false,
+    });
+
+    // 2. Contenido LaTeX
+    const contenidoLatex = String.raw`
+\usetheme{warsaw}
+\title{Presentación con Beamer y CodeBricks}
+\subtitle{Demo usando exportaciones desde src/index.js}
+\author{Equipo de Desarrollo}
+\institute{CodeBricks}
+\date{2026}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\section{Introducción}
+
+\begin{frame}{Contenido}{Índice generado automáticamente}
+  \tableofcontents
+  \begin{itemize}
+    \item Compatible con temas integrados y personalizados.
+    \item Navegación con botones, teclado y pantalla completa.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Texto, bloques y pausas}{Comandos estándar y personalizados}
+  Combina \textbf{negrita}, \textit{cursiva}, \alert{alerta}, \structure{estructura} y \badge{Nuevo}.
+
+  \pause
+
+  \begin{block}{Bloque estándar}
+    También procesa **negrita**, ==resaltado== y **texto con \textit{cursiva} anidada** mediante \texttt{formatearTexto}.
+  \end{block}
+
+  \pause
+
+  \begin{nota}[Entorno registrado]
+    Este recuadro proviene de \texttt{Beamer.registrarEntorno}.
+  \end{nota}
+\end{frame}
+
+\section{Matemáticas}
+
+\begin{frame}{Columnas y KaTeX}{Distribución en dos columnas}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{theorem}[Pitágoras]
+        En un triángulo rectángulo:
+        $$a^2 + b^2 = c^2$$
+      \end{theorem}
+      \begin{proof}[Idea]
+        Comparando el área del cuadrado de lado $a + b$ con los triángulos interiores.
+      \end{proof}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Ecuación cuadrática}
+        \begin{equation}
+          x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+        \end{equation}
+      \end{exampleblock}
+      \begin{alertblock}{Nota}
+        KaTeX se carga bajo demanda desde CDN.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{Integración}
+
+\begin{frame}{Slot dinámico}{Montaje de componentes CodeBricks en LaTeX}
+  El slot se declara así dentro del frame:
+
+  \begin{verbatim}
+\slot{bloque-dinamico}
+  \end{verbatim}
+
+  \slot{bloque-dinamico}
+\end{frame}
+`;
+
+    // 3. Instancia principal de Beamer
+    const contenedor = document.getElementById('contenedor-beamer');
+    const estadoDemo = document.getElementById('estado-demo');
+
+    const presentacion = Beamer(contenedor, {
+      contenido: contenidoLatex,
+      relacion: '16:9',
+      font: font('Inter', { tamanio: 15 }),
+      slots: {
+        'bloque-dinamico': Tabla({
+          titulo: 'Tabla inicial dentro de un slot',
+          encabezados: ['Método', 'Descripción'],
+          datos: [
+            ['irA(indice, paso)', 'Salta a una diapositiva y paso concretos'],
+            ['registrarSlot(nombre, item)', 'Inserta o reemplaza un slot en vivo'],
+            ['agregarDiapositiva(item)', 'Añade una diapositiva nueva'],
+          ],
+          tema: 'azul',
+          cebra: true,
+          hover: true,
+        }),
+      },
+      diapositivas: [
+        {
+          titulo: 'Diapositiva mixta con CodeBricks',
+          subtitulo: 'Combinación de Titulo, LaTeX y Tabla',
+          seccion: 'Integración',
+          contenido: [
+            Titulo('Resumen de módulos', {
+              posicion: 'left',
+              color: '#0369a1',
+              tamanio: 5,
+            }),
+            'Equivalencia masa-energía: $E = mc^2$.',
+            Tabla({
+              encabezados: ['Componente', 'Archivo', 'Uso'],
+              datos: [
+                ['Beamer', 'src/documento/Beamer.js', 'Motor de presentación'],
+                ['Tabla', 'src/documento/Tabla.js', 'Slot o slide mixta'],
+                ['Titulo', 'src/documento/Titulo.js', 'Bloque en slide mixta'],
+              ],
+              tema: 'retro',
+              cebra: true,
+              hover: true,
+            }),
+          ],
+        },
+      ],
+      alCambiar: ({ indice, paso, total }) => {
+        estadoDemo.textContent = `Diapositiva ${indice + 1}/${total} · Paso ${paso + 1}`;
+      },
+    });
+
+    // 4. Controles externos conectados a la API de Beamer
+    const selectEstilo = document.getElementById('select-estilo');
+    const selectTema = document.getElementById('select-tema');
+    const btnSlot = document.getElementById('btn-actualizar-slot');
+    const btnAgregar = document.getElementById('btn-agregar-slide');
+    const btnInicio = document.getElementById('btn-inicio');
+
+    selectEstilo.addEventListener('change', (ev) => {
+      presentacion.cambiarEstilo(ev.target.value);
+    });
+
+    selectTema.addEventListener('change', (ev) => {
+      presentacion.cambiarTema(ev.target.value);
+    });
+
+    let slotAlterno = false;
+    btnSlot.addEventListener('click', () => {
+      slotAlterno = !slotAlterno;
+      presentacion.registrarSlot(
+        'bloque-dinamico',
+        slotAlterno
+          ? Tabla({
+              titulo: 'Slot actualizado en tiempo real',
+              encabezados: ['Estado', 'Tema', 'Acción'],
+              datos: [
+                ['Actualizado', 'menta', 'Reemplazo sin recargar la presentación'],
+              ],
+              tema: 'menta',
+              hover: true,
+            })
+          : Tabla({
+              titulo: 'Tabla inicial dentro de un slot',
+              encabezados: ['Método', 'Descripción'],
+              datos: [
+                ['irA(indice, paso)', 'Salta a una diapositiva y paso concretos'],
+                ['registrarSlot(nombre, item)', 'Inserta o reemplaza un slot en vivo'],
+                ['agregarDiapositiva(item)', 'Añade una diapositiva nueva'],
+              ],
+              tema: 'azul',
+              cebra: true,
+              hover: true,
+            })
+      );
+      presentacion.irA(4);
+    });
+
+    let contadorExtra = 0;
+    btnAgregar.addEventListener('click', () => {
+      contadorExtra += 1;
+      presentacion.agregarDiapositiva({
+        titulo: `Diapositiva extra #${contadorExtra}`,
+        subtitulo: 'Añadida dinámicamente',
+        contenido: [
+          Titulo(`Bloque agregado (${contadorExtra})`, {
+            posicion: 'left',
+            color: '#047857',
+            tamanio: 5,
+          }),
+          'Esta diapositiva se añadió mediante **agregarDiapositiva()**, sin reconstruir toda la presentación.',
+        ],
+      });
+      presentacion.irA(presentacion.totalDiapositivas() - 1);
+    });
+
+    btnInicio.addEventListener('click', () => {
+      presentacion.irA(0, 0);
+    });
   </script>
 </body>
-
 </html>

@@ -1,7 +1,7 @@
 {
   "name": "@1oscar089/codebricks",
   "version": "1.0.2-beta.5",
-  "description": "Librería de componentes y utilidades",
+  "description": "Librería modular de componentes y utilidades",
   "type": "module",
   "main": "./dist/codebricks.umd.js",
   "module": "./dist/index.js",
@@ -16,18 +16,27 @@
       "import": "./dist/index.js",
       "require": "./dist/codebricks.umd.js"
     },
+    "./ui": { "import": "./dist/ui/index.js" },
+    "./documento": { "import": "./dist/documento/index.js" },
+    "./formularios": { "import": "./dist/formularios/index.js" },
+    "./layouts": { "import": "./dist/layouts/index.js" },
+    "./overlays": { "import": "./dist/overlays/index.js" },
+    "./actividades": { "import": "./dist/actividades/index.js" },
+    "./consola": { "import": "./dist/consola/index.js" },
+    "./firebase": { "import": "./dist/firebase/index.js" },
+    "./seguridad": { "import": "./dist/seguridad/index.js" },
+    "./iconos": { "import": "./dist/iconos/index.js" },
+    "./utilidades": { "import": "./dist/utilidades/index.js" },
     "./utils": {
       "types": "./dist/utils/index.d.ts",
       "import": "./dist/utils/index.js"
-    },
-    "./style.css": "./dist/codebricks.css",
-    "./codebricks.css": "./dist/codebricks.css"
+    }
   },
   "unpkg": "./dist/codebricks.umd.js",
   "jsdelivr": "./dist/codebricks.umd.js",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --config vite.umd.config.js && cp src/index.d.ts dist/ && mkdir -p dist/utils && cp src/utils/index.d.ts dist/utils/",
+    "build": "vite build && vite build --config vite.umd.config.js && node -e \"const fs=require('fs'); fs.mkdirSync('dist/utils',{recursive:true}); fs.copyFileSync('src/index.d.ts','dist/index.d.ts'); fs.copyFileSync('src/utils/index.d.ts','dist/utils/index.d.ts');\"",
     "preview": "vite preview"
   },
   "keywords": [
@@ -37,9 +46,15 @@
   "author": "Oscar",
   "license": "MIT",
   "devDependencies": {
+    "firebase": "^13.5.1",
     "vite": "^7.0.0"
   },
-  "dependencies": {
-    "firebase": "^13.5.1"
+  "peerDependencies": {
+    "firebase": "^11.0.0 || ^12.0.0 || ^13.0.0"
+  },
+  "peerDependenciesMeta": {
+    "firebase": {
+      "optional": true
+    }
   }
 }

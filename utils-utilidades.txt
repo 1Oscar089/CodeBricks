@@ -1,0 +1,1082 @@
+This file is a merged representation of a subset of the codebase, containing specifically included files, combined into a single document by Repomix.
+
+================================================================
+File Summary
+================================================================
+
+Purpose:
+--------
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+
+File Format:
+------------
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  a. A separator line (================)
+  b. The file path (File: path/to/file)
+  c. Another separator line
+  d. The full contents of the file
+  e. A blank line
+
+Usage Guidelines:
+-----------------
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+
+Notes:
+------
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Only files matching these patterns are included: src/utils, src/utilidades/**
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+
+
+================================================================
+Directory Structure
+================================================================
+src/
+  utilidades/
+    dom.js
+    estilos.js
+    index.js
+  utils/
+    font.js
+    formatearTexto.js
+    index.d.ts
+    index.js
+
+================================================================
+Files
+================================================================
+
+================
+File: src/utilidades/dom.js
+================
+import { formatearTexto as formateadorPorDefecto, font, aplicarFontElemento } from '../utils/index.js';
+
+const KATEX_CSS = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';
+const KATEX_JS = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';
+
+let formateadorGlobal = formateadorPorDefecto;
+const nodosInline = new Map();
+let contadorInline = 0;
+let promesaKaTeX = null;
+const REGEX_SLOT = /\u0000cb_inline_(cb-in-\d+)\u0000/gi;
+
+export function configurarFormateador(fn) {
+  formateadorGlobal = typeof fn === 'function' ? fn : null;
+}
+
+export function asegurarEstilos(id, css) {
+  if (typeof document === 'undefined') return;
+  if (document.querySelector(`style[data-cb-style="${id}"]`)) return;
+
+  const style = document.createElement('style');
+  style.setAttribute('data-cb-style', id);
+  style.textContent = css;
+  document.head.appendChild(style);
+}
+
+export function cargarKaTeX() {
+  if (typeof window === 'undefined') return Promise.resolve(null);
+  if (window.katex) return Promise.resolve(window.katex);
+  if (promesaKaTeX) return promesaKaTeX;
+
+  promesaKaTeX = new Promise((resolve, reject) => {
+    if (!document.querySelector('link[data-cb-katex-css]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = KATEX_CSS;
+      link.setAttribute('data-cb-katex-css', '1');
+      document.head.appendChild(link);
+    }
+
+    const scriptExistente = document.querySelector('script[data-cb-katex-js]');
+    if (scriptExistente) {
+      scriptExistente.addEventListener('load', () => resolve(window.katex), { once: true });
+      scriptExistente.addEventListener('error', (err) => {
+        promesaKaTeX = null;
+        reject(err);
+      }, { once: true });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = KATEX_JS;
+    script.async = true;
+    script.setAttribute('data-cb-katex-js', '1');
+    script.onload = () => resolve(window.katex);
+    script.onerror = (err) => {
+      promesaKaTeX = null;
+      reject(err);
+    };
+    document.head.appendChild(script);
+  });
+
+  return promesaKaTeX;
+}
+
+export function crearFmt(formatearTexto) {
+  if (formatearTexto === false) return (texto) => texto;
+  const fn = typeof formatearTexto === 'function' ? formatearTexto : formateadorGlobal;
+  return (texto, ...formatos) => (typeof fn === 'function' ? fn(texto, ...formatos) : texto);
+}
+
+export function aCss(valor) {
+  return typeof valor === 'number' ? `${valor}px` : valor;
+}
+
+export function esContenedor(valor) {
+  return Boolean(valor && (valor instanceof HTMLElement || valor instanceof DocumentFragment));
+}
+
+export function validarContenedor(contenedor, nombreComponente) {
+  if (!esContenedor(contenedor)) {
+    console.warn(`${nombreComponente}(): se requiere un contenedor válido.`);
+    return false;
+  }
+  return true;
+}
+
+function registrarSlotInline(fn) {
+  if (nodosInline.size >= 300) {
+    const primeraClave = nodosInline.keys().next().value;
+    if (primeraClave !== undefined) nodosInline.delete(primeraClave);
+  }
+  const id = `cb-in-${++contadorInline}`;
+  nodosInline.set(id, fn);
+  return `\u0000cb_inline_${id}\u0000`;
+}
+
+export function definirComponente(nombre, renderFn) {
+  return function (...args) {
+    if (esContenedor(args[0])) {
+      return renderFn(args[0], ...args.slice(1));
+    }
+    const montar = (contenedor) => {
+      if (!validarContenedor(contenedor, nombre)) return null;
+      return renderFn(contenedor, ...args);
+    };
+    montar._cbComponente = true;
+    montar._cbInline = true;
+    montar.toString = () => registrarSlotInline(montar);
+    return montar;
+  };
+}
+
+export function resolverValor(fuente, alResolver, alError = null) {
+  if (typeof alResolver !== 'function') return;
+  if (fuente?._cbComponente || fuente?._cbInline) {
+    alResolver(fuente);
+    return;
+  }
+
+  try {
+    const resultado = typeof fuente === 'function' ? fuente() : fuente;
+    if (resultado && typeof resultado.then === 'function') {
+      resultado
+        .then((val) => alResolver(val))
+        .catch((err) => {
+          if (typeof alError === 'function') alError(err);
+          else console.error('resolverValor(): error al resolver promesa', err);
+        });
+      return;
+    }
+    alResolver(resultado);
+  } catch (err) {
+    if (typeof alError === 'function') alError(err);
+    else console.error('resolverValor(): error al ejecutar función', err);
+  }
+}
+
+export function montarHijos(contenedor, contenido) {
+  if (!contenedor || contenido === null || contenido === undefined || contenido === false) return;
+  if (typeof contenido === 'function') {
+    contenido(contenedor);
+    return;
+  }
+  const lista = Array.isArray(contenido) ? contenido : [contenido];
+  lista.forEach((item) => {
+    if (item === null || item === undefined || item === false) return;
+    if (typeof item === 'function') item(contenedor);
+    else if (typeof Node !== 'undefined' && item.elemento instanceof Node) contenedor.appendChild(item.elemento);
+    else if (typeof Node !== 'undefined' && item instanceof Node) contenedor.appendChild(item);
+  });
+}
+
+function crearFragmentoInline(fn) {
+  const frag = document.createDocumentFragment();
+  frag._cbInlineContext = true;
+  fn(frag);
+  return frag;
+}
+
+function hidratarSlots(nodo) {
+  nodo.querySelectorAll('[data-cb-slot]').forEach((slot) => {
+    const id = slot.getAttribute('data-cb-slot')?.toLowerCase();
+    const fn = nodosInline.get(id);
+    if (fn) {
+      slot.replaceWith(crearFragmentoInline(fn));
+    } else {
+      slot.remove();
+    }
+  });
+}
+
+function aplicarFormatosHtml(el, listaFormatos) {
+  if (!el || !Array.isArray(listaFormatos) || listaFormatos.length === 0) return;
+  for (const f of listaFormatos) {
+    if (f && typeof f === 'object' && f._cbFont) {
+      aplicarFontElemento(el, f);
+      continue;
+    }
+    if (typeof f !== 'string') continue;
+    if (f === 'negrita') el.style.fontWeight = 'bold';
+    else if (f === 'cursiva') el.style.fontStyle = 'italic';
+    else if (f === 'subrayado') el.style.textDecoration = 'underline';
+    else if (f === 'tachado') el.style.textDecoration = 'line-through';
+    else if (f === 'mayuscula') el.style.textTransform = 'uppercase';
+    else if (f === 'minuscula') el.style.textTransform = 'lowercase';
+    else if (f === 'capitalizar') el.style.textTransform = 'capitalize';
+    else if (f.startsWith('color:')) el.style.color = f.slice(6).trim();
+    else if (f.startsWith('tamanio:') || f.startsWith('size:')) {
+      aplicarFontElemento(el, font({ tamanio: f.slice(f.indexOf(':') + 1).trim() }));
+    } else if (/^\d+(\.\d+)?px$/i.test(f.trim())) {
+      el.style.fontSize = f.trim();
+    } else if (f.startsWith('fuente:') || f.startsWith('font:')) {
+      aplicarFontElemento(el, font(f.slice(f.indexOf(':') + 1).trim()));
+    } else if (f.startsWith('estilo:')) {
+      aplicarFontElemento(el, font({ estilo: f.slice(7).trim() }));
+    } else if (f.startsWith('peso:')) {
+      aplicarFontElemento(el, font({ peso: f.slice(5).trim() }));
+    }
+  }
+}
+
+export function combinarFont(cfgFont, overrides = {}, defaults = {}) {
+  const base = { ...defaults };
+  const fObj = typeof cfgFont === 'string'
+    ? font(cfgFont)
+    : (cfgFont && typeof cfgFont === 'object' ? (cfgFont._cbFont ? cfgFont : font(cfgFont)) : null);
+
+  if (fObj) {
+    for (const [k, v] of Object.entries(fObj)) {
+      if (k !== '_cbFont' && v !== undefined && v !== '') {
+        if (k === 'nombre') continue;
+        base[k] = v;
+      }
+    }
+    if (fObj.nombre) base.fuente = fObj.nombre;
+  }
+
+  for (const [k, v] of Object.entries(overrides)) {
+    if (v !== undefined && v !== null && v !== '') base[k] = v;
+  }
+
+  return Object.keys(base).length > 0 ? font(base) : null;
+}
+
+export function renderizarTexto(
+  destino,
+  entrada,
+  {
+    formatearTexto = null,
+    permitirHtml = false,
+    font: cfgFont = null,
+    tamanio = undefined,
+    fuente = undefined,
+    proveedor = undefined,
+    respaldo = undefined,
+    peso = undefined,
+    estiloFuente = undefined,
+    interlineado = undefined,
+    espaciado = undefined,
+    defaultsFont = {},
+    formatos = [],
+  } = {}
+) {
+  if (!destino) return;
+  destino.textContent = '';
+
+  const fmt = crearFmt(formatearTexto);
+  const usarHtml = permitirHtml || formatearTexto !== false;
+
+  const fontFinal = combinarFont(
+    cfgFont,
+    { tamanio, fuente, proveedor, respaldo, peso, estilo: estiloFuente, interlineado, espaciado },
+    defaultsFont
+  );
+
+  const formatosNorm = (Array.isArray(formatos) ? formatos : [formatos]).filter(Boolean);
+  const listaFormatos = [
+    ...formatosNorm,
+    ...(fontFinal ? [fontFinal] : []),
+  ];
+
+  const partes = Array.isArray(entrada) ? entrada : [entrada];
+  const esNodo = (v) => typeof Node !== 'undefined' && v instanceof Node;
+  const tieneNodosDom = partes.some((p) => esNodo(p) || esNodo(p?.elemento));
+
+  if (!tieneNodosDom) {
+    const cadena = partes
+      .map((p) => {
+        if (p === null || p === undefined || p === false) return '';
+        if (typeof p === 'function') return registrarSlotInline(p);
+        return String(p);
+      })
+      .join('');
+
+    if (!usarHtml) {
+      if (fontFinal) aplicarFontElemento(destino, fontFinal);
+      let ultimo = 0;
+      REGEX_SLOT.lastIndex = 0;
+      let m;
+      while ((m = REGEX_SLOT.exec(cadena)) !== null) {
+        if (m.index > ultimo) destino.appendChild(document.createTextNode(cadena.slice(ultimo, m.index)));
+        const fn = nodosInline.get(m[1].toLowerCase());
+        if (fn) destino.appendChild(crearFragmentoInline(fn));
+        ultimo = REGEX_SLOT.lastIndex;
+      }
+      if (ultimo < cadena.length) destino.appendChild(document.createTextNode(cadena.slice(ultimo)));
+      return;
+    }
+
+    if (permitirHtml) {
+      if (fontFinal) aplicarFontElemento(destino, fontFinal);
+      if (formatosNorm.length > 0) aplicarFormatosHtml(destino, formatosNorm);
+      const html = cadena.replace(
+        REGEX_SLOT,
+        (_, id) => `<span data-cb-slot="${id.toLowerCase()}"></span>`
+      );
+      const temp = document.createElement('span');
+      temp.innerHTML = html;
+      hidratarSlots(temp);
+      while (temp.firstChild) destino.appendChild(temp.firstChild);
+      return;
+    }
+
+    const html = fmt(cadena, ...listaFormatos).replace(
+      REGEX_SLOT,
+      (_, id) => `<span data-cb-slot="${id.toLowerCase()}"></span>`
+    );
+    const temp = document.createElement('span');
+    temp.innerHTML = html;
+    hidratarSlots(temp);
+    while (temp.firstChild) destino.appendChild(temp.firstChild);
+    return;
+  }
+
+  if (fontFinal) aplicarFontElemento(destino, fontFinal);
+  if (permitirHtml && formatosNorm.length > 0) aplicarFormatosHtml(destino, formatosNorm);
+  partes.forEach((parte) => {
+    if (parte === null || parte === undefined || parte === false) return;
+    if (typeof parte === 'function') destino.appendChild(crearFragmentoInline(parte));
+    else if (esNodo(parte)) destino.appendChild(parte);
+    else if (esNodo(parte?.elemento)) destino.appendChild(parte.elemento);
+    else {
+      const span = document.createElement('span');
+      renderizarTexto(span, String(parte), { formatearTexto, permitirHtml, formatos: formatosNorm });
+      while (span.firstChild) destino.appendChild(span.firstChild);
+    }
+  });
+}
+
+================
+File: src/utilidades/estilos.js
+================
+const COLOR_SOMBRA_DEFECTO = 'var(--cb-borde, #1e293b)';
+
+const aCssLocal = (valor) => (typeof valor === 'number' ? `${valor}px` : valor);
+
+export function resolverSombra(
+  valor,
+  {
+    anchoDefecto = 4,
+    colorDefecto = COLOR_SOMBRA_DEFECTO,
+    anchoExtra = undefined,
+    colorExtra = undefined,
+  } = {}
+) {
+  const colorBase = colorExtra || colorDefecto;
+  const tieneAnchoExtra = anchoExtra !== undefined && anchoExtra !== null && anchoExtra !== '';
+  const anchoBase = tieneAnchoExtra ? anchoExtra : anchoDefecto;
+
+  if (valor === false || valor === 0) return 'none';
+
+  // Si no pasaron `sombra`, pero sí `anchoSombra` / `tamanioSombra` / `colorSombra`
+  if (valor === undefined || valor === null || valor === '') {
+    if (!tieneAnchoExtra && !colorExtra) return null;
+    if (anchoBase === 0 || anchoBase === '0' || anchoBase === '0px') return 'none';
+    const tam = aCssLocal(anchoBase);
+    return `${tam} ${tam} 0 ${colorBase}`;
+  }
+
+  if (valor === true) {
+    if (anchoBase === 0 || anchoBase === '0' || anchoBase === '0px') return 'none';
+    const tam = aCssLocal(anchoBase);
+    return `${tam} ${tam} 0 ${colorBase}`;
+  }
+
+  if (typeof valor === 'number') {
+    return `${valor}px ${valor}px 0 ${colorBase}`;
+  }
+
+  if (typeof valor === 'string') {
+    const limpio = valor.trim();
+    if (!limpio) return null;
+    const lower = limpio.toLowerCase();
+    if (lower === 'none' || lower === 'ninguna' || lower === '0' || lower === '0px') return 'none';
+    // Si pasan solo un tamaño (ej. "8px" o "8")
+    if (/^\d+(\.\d+)?(px|rem|em)?$/i.test(limpio)) {
+      const tam = /^\d+(\.\d+)?$/.test(limpio) ? `${limpio}px` : limpio;
+      return `${tam} ${tam} 0 ${colorBase}`;
+    }
+    return limpio;
+  }
+
+  if (typeof valor === 'object') {
+    const medidaUnica = valor.ancho ?? valor.tamanio ?? valor.grosor ?? valor.desplazamiento ?? anchoBase;
+    const xVal = valor.x ?? medidaUnica;
+    const yVal = valor.y ?? medidaUnica;
+    if ((xVal === 0 || xVal === '0px') && (yVal === 0 || yVal === '0px') && !valor.blur && !valor.spread) {
+      return 'none';
+    }
+    const x = aCssLocal(xVal);
+    const y = aCssLocal(yVal);
+    const blur = aCssLocal(valor.blur ?? 0);
+    const spread = valor.spread !== undefined ? ` ${aCssLocal(valor.spread)}` : '';
+    const color = valor.color || colorBase;
+    const inset = valor.interna || valor.inset ? 'inset ' : '';
+    return `${inset}${x} ${y} ${blur}${spread} ${color}`;
+  }
+
+  return null;
+}
+
+const MAP_ESTADOS = {
+  hover: 'hover',
+  activo: 'activo',
+  active: 'activo',
+  focus: 'focus',
+  disabled: 'disabled',
+  deshabilitado: 'disabled',
+  seleccionado: 'seleccionado',
+  error: 'error',
+  ok: 'ok',
+  aviso: 'aviso',
+};
+
+const MAP_PROPS_ESTADO = {
+  fondo: 'bg',
+  color: 'color',
+  borde: 'borde',
+  sombra: 'sombra',
+  opacidad: 'opacidad',
+  transform: 'transform',
+};
+
+export function aplicarEstilo(el, estilos = {}) {
+  if (!el || !estilos || typeof estilos !== 'object') return;
+
+  const {
+    fondo,
+    color,
+    borde,
+    anchoBorde,
+    estiloBorde,
+    radio,
+    sombra,
+    anchoSombra,
+    tamanioSombra,
+    colorSombra,
+    ancho,
+    alto,
+    anchoMinimo,
+    anchoMaximo,
+    altoMinimo,
+    altoMaximo,
+    relleno,
+    margen,
+    opacidad,
+    cursor,
+    zIndex,
+    clase,
+    estados,
+    css,
+  } = estilos;
+
+  if (fondo !== undefined && fondo !== '') el.style.backgroundColor = fondo;
+  if (color !== undefined && color !== '') el.style.color = color;
+
+  if (borde !== undefined && borde !== '') {
+    if (borde === false || borde === 'none') {
+      el.style.border = 'none';
+    } else if (String(borde).includes(' ')) {
+      el.style.border = String(borde);
+    } else {
+      el.style.borderColor = String(borde);
+      el.style.borderStyle = estiloBorde || 'solid';
+      if (anchoBorde !== undefined) el.style.borderWidth = aCssLocal(anchoBorde);
+      else if (!el.style.borderWidth) el.style.borderWidth = '2px';
+    }
+  } else {
+    if (anchoBorde !== undefined) el.style.borderWidth = aCssLocal(anchoBorde);
+    if (estiloBorde !== undefined) el.style.borderStyle = estiloBorde;
+  }
+
+  if (radio !== undefined) el.style.borderRadius = aCssLocal(radio);
+
+  const sombraResuelta = resolverSombra(sombra, {
+    anchoExtra: anchoSombra ?? tamanioSombra,
+    colorExtra: colorSombra,
+  });
+  if (sombraResuelta !== null) el.style.boxShadow = sombraResuelta;
+
+  if (ancho !== undefined) el.style.width = aCssLocal(ancho);
+  if (alto !== undefined) el.style.height = aCssLocal(alto);
+  if (anchoMinimo !== undefined) el.style.minWidth = aCssLocal(anchoMinimo);
+  if (anchoMaximo !== undefined) el.style.maxWidth = aCssLocal(anchoMaximo);
+  if (altoMinimo !== undefined) el.style.minHeight = aCssLocal(altoMinimo);
+  if (altoMaximo !== undefined) el.style.maxHeight = aCssLocal(altoMaximo);
+  if (relleno !== undefined) el.style.padding = aCssLocal(relleno);
+  if (margen !== undefined) el.style.margin = aCssLocal(margen);
+  if (opacidad !== undefined) el.style.opacity = String(opacidad);
+  if (cursor !== undefined) el.style.cursor = cursor;
+  if (zIndex !== undefined) el.style.zIndex = String(zIndex);
+
+  if (clase) {
+    el.classList.add(...String(clase).split(/\s+/).filter(Boolean));
+  }
+
+  if (estados && typeof estados === 'object') {
+    for (const [claveEstado, cfgEstado] of Object.entries(estados)) {
+      const prefijo = MAP_ESTADOS[claveEstado];
+      if (!prefijo || !cfgEstado || typeof cfgEstado !== 'object') continue;
+      for (const [prop, sufijo] of Object.entries(MAP_PROPS_ESTADO)) {
+        if (cfgEstado[prop] === undefined) continue;
+        const val = prop === 'sombra'
+          ? resolverSombra(cfgEstado[prop], {
+              anchoExtra: cfgEstado.anchoSombra ?? cfgEstado.tamanioSombra,
+              colorExtra: cfgEstado.colorSombra,
+            })
+          : cfgEstado[prop];
+        if (val !== null) el.style.setProperty(`--cb-${prefijo}-${sufijo}`, String(val));
+      }
+    }
+  }
+
+  if (css && typeof css === 'object') {
+    Object.assign(el.style, css);
+  }
+}
+
+================
+File: src/utilidades/index.js
+================
+export * from './dom.js';
+export * from './estilos.js';
+
+================
+File: src/utils/font.js
+================
+const PROVEEDORES = {
+  google: (nombre, pesos = [300, 400, 500, 600, 700]) =>
+    `https://fonts.googleapis.com/css2?family=${encodeURIComponent(nombre).replace(/%20/g, '+')}:wght@${pesos.join(';')}&display=swap`,
+  fontshare: (nombre, pesos = [300, 400, 500, 600, 700]) =>
+    `https://api.fontshare.com/v2/css?f[]=${encodeURIComponent(nombre.toLowerCase().replace(/\s+/g, '-'))}@${pesos.join(',')}&display=swap`,
+  bunny: (nombre, pesos = [300, 400, 500, 600, 700]) =>
+    `https://fonts.bunny.net/css?family=${encodeURIComponent(nombre.toLowerCase()).replace(/%20/g, '-')}:${pesos.join(',')}&display=swap`,
+};
+
+const FUENTES_SISTEMA = new Set([
+  'serif', 'sans-serif', 'monospace', 'cursive', 'fantasy',
+  'system-ui', 'ui-sans-serif', 'ui-serif', 'ui-monospace',
+  'inherit', 'initial', 'unset',
+  'arial', 'helvetica', 'georgia', 'times new roman', 'courier new',
+  'verdana', 'tahoma', 'trebuchet ms', 'segoe ui',
+]);
+
+const ESTILOS_FUENTE_ALIAS = {
+  normal: 'normal',
+  cursiva: 'italic',
+  italic: 'italic',
+  oblicua: 'oblique',
+  oblique: 'oblique',
+};
+
+const PESOS_ALIAS = {
+  fino: '300',
+  normal: '400',
+  medio: '500',
+  seminegrita: '600',
+  negrita: '700',
+  extranegrita: '800',
+  bold: 'bold',
+  bolder: 'bolder',
+};
+
+const fuentesCargadas = new Set();
+
+function normalizarPx(valor) {
+  if (valor === undefined || valor === null || valor === '') return '';
+  if (typeof valor === 'number') return `${valor}px`;
+  const s = String(valor).trim();
+  return /^\d+(\.\d+)?$/.test(s) ? `${s}px` : s;
+}
+
+function esFuenteSistema(nombre) {
+  const limpio = String(nombre || '').trim().toLowerCase().replace(/['"]/g, '');
+  if (!limpio) return true;
+  if (limpio.includes(',')) return true; // Ya es un stack CSS completo (ej. "Georgia, serif")
+  return FUENTES_SISTEMA.has(limpio);
+}
+
+function construirFontFamily(nombre, respaldo = 'sans-serif') {
+  const limpio = String(nombre || '').trim();
+  if (!limpio) return '';
+  if (esFuenteSistema(limpio)) return limpio.replace(/"/g, "'");
+  return `'${limpio.replace(/['"]/g, '')}', ${respaldo}`;
+}
+
+/**
+ * Carga una fuente web sin eliminar las fuentes previamente cargadas.
+ */
+export function cargarFuente(nombreFuente, proveedor = 'google', pesos = [300, 400, 500, 600, 700]) {
+  if (!nombreFuente || typeof document === 'undefined') return;
+  const prov = String(proveedor || 'google').toLowerCase().trim();
+  if (prov === 'sistema' || prov === 'local' || prov === 'none') return;
+  if (esFuenteSistema(nombreFuente)) return;
+
+  const nombreLimpio = String(nombreFuente).trim().replace(/['"]/g, '');
+  const generarUrl = PROVEEDORES[prov];
+  if (!generarUrl) return;
+
+  const clave = `${prov}:${nombreLimpio.toLowerCase()}`;
+  if (fuentesCargadas.has(clave) || document.querySelector(`link[data-cb-font-link="${clave}"]`)) {
+    fuentesCargadas.add(clave);
+    return;
+  }
+
+  const linkEl = document.createElement('link');
+  linkEl.rel = 'stylesheet';
+  linkEl.href = generarUrl(nombreLimpio, pesos);
+  linkEl.setAttribute('data-cb-font-link', clave);
+  document.head.appendChild(linkEl);
+  fuentesCargadas.add(clave);
+}
+
+/**
+ * Aplica una fuente al <body> (solo reemplaza la regla global, mantiene las demás fuentes cargadas).
+ */
+export function aplicarFontGlobal(nombreFuente, proveedor = 'google', respaldo = 'sans-serif', pesos) {
+  if (!nombreFuente || typeof document === 'undefined') return;
+  cargarFuente(nombreFuente, proveedor, pesos);
+
+  const family = construirFontFamily(nombreFuente, respaldo);
+  let styleEl = document.querySelector('style[data-cb-font-global]');
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.setAttribute('data-cb-font-global', 'true');
+    document.head.appendChild(styleEl);
+  }
+  styleEl.textContent = `body { font-family: ${family}; }`;
+}
+
+/**
+ * Crea una configuración tipográfica y carga automáticamente la fuente web si aplica.
+ *
+ * Ejemplos válidos:
+ *   font('Playfair Display')
+ *   font('Satoshi', 'fontshare', 'sans-serif')
+ *   font('Satoshi', 'fontshare', { tamanio: 20, peso: 'bold', estilo: 'cursiva' })
+ *   font('Playfair Display', { tamanio: 32, peso: 700, estilo: 'italic' })
+ *   font(18)
+ *   font(18, 'Fira Code')
+ *   font(18, { fuente: 'Fira Code', proveedor: 'bunny', estilo: 'normal' })
+ *   font({ fuente: 'Inter', proveedor: 'google', tamanio: 16, global: true })
+ */
+export function font(arg1, arg2 = undefined, arg3 = undefined) {
+  let base = {};
+
+  if (arg1 && typeof arg1 === 'object') {
+    if (arg1._cbFont) return arg1;
+    base = { ...arg1 };
+  } else if (typeof arg1 === 'number') {
+    base.tamanio = arg1;
+    if (typeof arg2 === 'string') base.fuente = arg2;
+    else if (arg2 && typeof arg2 === 'object') base = { ...base, ...arg2 };
+    if (typeof arg3 === 'string') base.proveedor = arg3;
+    else if (arg3 && typeof arg3 === 'object') base = { ...base, ...arg3 };
+  } else if (typeof arg1 === 'string') {
+    base.fuente = arg1;
+    if (typeof arg2 === 'string') {
+      if (PROVEEDORES[arg2.toLowerCase()] || arg2 === 'sistema' || arg2 === 'local') {
+        base.proveedor = arg2;
+      } else {
+        base.respaldo = arg2;
+      }
+    } else if (arg2 && typeof arg2 === 'object') {
+      base = { ...base, ...arg2 };
+    }
+    if (typeof arg3 === 'string') base.respaldo = arg3;
+    else if (arg3 && typeof arg3 === 'object') base = { ...base, ...arg3 };
+  }
+
+  const proveedor = base.proveedor || 'google';
+  const respaldo = base.respaldo || 'sans-serif';
+  const nombreFuente = base.fuente || base.nombre || '';
+
+  if (nombreFuente) {
+    cargarFuente(nombreFuente, proveedor, base.pesos);
+    if (base.global) aplicarFontGlobal(nombreFuente, proveedor, respaldo, base.pesos);
+  }
+
+  const cfg = { _cbFont: true };
+  if (nombreFuente) {
+    cfg.nombre = String(nombreFuente).trim();
+    cfg.proveedor = proveedor;
+    cfg.respaldo = respaldo;
+    cfg.fuente = construirFontFamily(nombreFuente, respaldo);
+  }
+  if (base.tamanio !== undefined && base.tamanio !== null && base.tamanio !== '') {
+    cfg.tamanio = normalizarPx(base.tamanio);
+  }
+  if (base.estilo !== undefined && base.estilo !== '') {
+    const e = String(base.estilo).trim().toLowerCase();
+    cfg.estilo = ESTILOS_FUENTE_ALIAS[e] || base.estilo;
+  }
+  if (base.peso !== undefined && base.peso !== '') {
+    const p = String(base.peso).trim().toLowerCase();
+    cfg.peso = PESOS_ALIAS[p] || String(base.peso);
+  }
+  if (base.interlineado !== undefined && base.interlineado !== '') {
+    cfg.interlineado = String(base.interlineado);
+  }
+  if (base.espaciado !== undefined && base.espaciado !== '') {
+    cfg.espaciado = normalizarPx(base.espaciado);
+  }
+  if (base.color) cfg.color = String(base.color).trim();
+  if (base.decoracion) cfg.decoracion = String(base.decoracion).trim();
+  if (base.transformar) cfg.transformar = String(base.transformar).trim();
+
+  return cfg;
+}
+
+font.global = (nombreFuente, proveedor = 'google', respaldo = 'sans-serif', opciones = {}) => {
+  aplicarFontGlobal(nombreFuente, proveedor, respaldo, opciones.pesos);
+  return font(nombreFuente, proveedor, { ...opciones, respaldo });
+};
+
+font.cargar = cargarFuente;
+font.proveedores = PROVEEDORES;
+
+export function construirEstiloFont(cfg) {
+  if (!cfg || typeof cfg !== 'object') return '';
+  const f = cfg._cbFont ? cfg : font(cfg);
+  const reglas = [];
+  if (f.tamanio) reglas.push(`font-size: ${f.tamanio}`);
+  if (f.fuente) reglas.push(`font-family: ${String(f.fuente).replace(/"/g, "'")}`);
+  if (f.estilo) reglas.push(`font-style: ${f.estilo}`);
+  if (f.peso) reglas.push(`font-weight: ${f.peso}`);
+  if (f.interlineado) reglas.push(`line-height: ${f.interlineado}`);
+  if (f.espaciado) reglas.push(`letter-spacing: ${f.espaciado}`);
+  if (f.color) reglas.push(`color: ${f.color}`);
+  if (f.decoracion) reglas.push(`text-decoration: ${f.decoracion}`);
+  if (f.transformar) reglas.push(`text-transform: ${f.transformar}`);
+  return reglas.join('; ');
+}
+
+export function aplicarFontElemento(el, cfg) {
+  if (!el || !cfg) return;
+  const f = cfg._cbFont ? cfg : font(cfg);
+  if (f.tamanio) el.style.fontSize = f.tamanio;
+  if (f.fuente) el.style.fontFamily = f.fuente;
+  if (f.estilo) el.style.fontStyle = f.estilo;
+  if (f.peso) el.style.fontWeight = f.peso;
+  if (f.interlineado) el.style.lineHeight = f.interlineado;
+  if (f.espaciado) el.style.letterSpacing = f.espaciado;
+  if (f.color) el.style.color = f.color;
+  if (f.decoracion) el.style.textDecoration = f.decoracion;
+  if (f.transformar) el.style.textTransform = f.transformar;
+}
+
+================
+File: src/utils/formatearTexto.js
+================
+import { font, construirEstiloFont } from './font.js';
+
+const FORMATOS_VISUALES = {
+  negrita: { tag: 'strong' },
+  cursiva: { tag: 'em' },
+  subrayado: { tag: 'u' },
+  tachado: { tag: 's' },
+  codigo: {
+    tag: 'code',
+    style: 'background: rgba(15, 23, 42, 0.08); padding: 1px 5px; border-radius: 3px; font-family: monospace;',
+  },
+  resaltado: { tag: 'mark', style: 'background: #fef08a; padding: 0 3px;' },
+  pequeno: { tag: 'small' },
+  superindice: { tag: 'sup' },
+  subindice: { tag: 'sub' },
+};
+
+const fragmentosSeguros = new Set();
+const REGEX_TOKEN_PROTEGIDO = /\u0000cb_fmt_(\d+)\u0000/gi;
+
+function registrarFragmento(html) {
+  if (fragmentosSeguros.size >= 500) {
+    fragmentosSeguros.delete(fragmentosSeguros.values().next().value);
+  }
+  fragmentosSeguros.add(html);
+}
+
+function escaparHTML(texto) {
+  return String(texto)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function aplicarFormatoEnLinea(texto) {
+  const codigos = [];
+  let res = texto.replace(/`([^`\n]+?)`/g, (_, contenido) => {
+    const idx = codigos.length;
+    codigos.push(`<code style="${FORMATOS_VISUALES.codigo.style}">${contenido}</code>`);
+    return `\u0000cb_code_${idx}\u0000`;
+  });
+
+  res = res
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/__(.+?)__/g, '<u>$1</u>')
+    .replace(/~~(.+?)~~/g, '<s>$1</s>')
+    .replace(/==(.+?)==/g, `<mark style="${FORMATOS_VISUALES.resaltado.style}">$1</mark>`)
+    .replace(/\n/g, '<br>');
+
+  return res.replace(/\u0000cb_code_(\d+)\u0000/g, (_, idx) => codigos[Number(idx)] ?? '');
+}
+
+export function formatearTexto(texto, ...formatos) {
+  if (texto === null || texto === undefined) return '';
+  let resultado = String(texto);
+  const listaFormatos = formatos.flat().filter(Boolean);
+
+  // Proteger fragmentos HTML ya generados por formatearTexto()
+  const protegidos = [];
+  if (resultado.includes('<') && fragmentosSeguros.size > 0) {
+    const lista = Array.from(fragmentosSeguros).reverse();
+    for (const frag of lista) {
+      if (resultado.includes(frag)) {
+        const idx = protegidos.length;
+        const token = `\u0000CB_FMT_${idx}\u0000`;
+        protegidos.push(frag);
+        resultado = resultado.split(frag).join(token);
+      }
+    }
+  }
+
+  // 1) Transformaciones de texto
+  if (listaFormatos.includes('mayuscula')) resultado = resultado.toUpperCase();
+  if (listaFormatos.includes('minuscula')) resultado = resultado.toLowerCase();
+  if (listaFormatos.includes('capitalizar')) {
+    resultado = resultado.toLowerCase().replace(/^((?:\u0000cb_fmt_\d+\u0000|\s)*)(\p{L})/u, (_, pre, l) => `${pre}${l.toUpperCase()}`);
+  }
+  if (listaFormatos.includes('titulo')) {
+    resultado = resultado
+      .toLowerCase()
+      .replace(/(^|[^\p{L}\p{N}_])(\p{L})/gu, (_, sep, l) => `${sep}${l.toUpperCase()}`);
+  }
+
+  // 2) Escapar HTML puro y aplicar formato en línea
+  resultado = escaparHTML(resultado);
+  const antesInline = resultado;
+  resultado = aplicarFormatoEnLinea(resultado);
+  const aplicoInline = resultado !== antesInline;
+
+  // Restaurar fragmentos protegidos (insensible a cambios de capitalización)
+  if (protegidos.length > 0) {
+    resultado = resultado.replace(REGEX_TOKEN_PROTEGIDO, (_, idx) => protegidos[Number(idx)] ?? '');
+  }
+
+  // 3) Envolturas visuales, color y tipografía (font())
+  let envolvioHtml = aplicoInline;
+  const estilosFont = [];
+
+  for (const formato of listaFormatos) {
+    if (typeof formato === 'object' && formato._cbFont) {
+      const cssFont = construirEstiloFont(formato);
+      if (cssFont) estilosFont.push(cssFont);
+      continue;
+    }
+
+    if (typeof formato !== 'string') continue;
+
+    if (formato.startsWith('color:')) {
+      const val = formato.slice(6).trim();
+      if (val) estilosFont.push(`color: ${val}`);
+      continue;
+    }
+    if (formato.startsWith('tamanio:') || formato.startsWith('size:')) {
+      const val = formato.slice(formato.indexOf(':') + 1).trim();
+      if (val) estilosFont.push(construirEstiloFont(font({ tamanio: val })));
+      continue;
+    }
+    if (/^\d+(\.\d+)?px$/i.test(formato.trim())) {
+      estilosFont.push(`font-size: ${formato.trim()}`);
+      continue;
+    }
+    if (formato.startsWith('fuente:') || formato.startsWith('font:')) {
+      const val = formato.slice(formato.indexOf(':') + 1).trim();
+      if (val) estilosFont.push(construirEstiloFont(font(val)));
+      continue;
+    }
+    if (formato.startsWith('estilo:')) {
+      const val = formato.slice(7).trim();
+      if (val) estilosFont.push(construirEstiloFont(font({ estilo: val })));
+      continue;
+    }
+    if (formato.startsWith('peso:')) {
+      const val = formato.slice(5).trim();
+      if (val) estilosFont.push(construirEstiloFont(font({ peso: val })));
+      continue;
+    }
+
+    const cfg = FORMATOS_VISUALES[formato];
+    if (!cfg) continue;
+    resultado = cfg.style
+      ? `<${cfg.tag} style="${cfg.style}">${resultado}</${cfg.tag}>`
+      : `<${cfg.tag}>${resultado}</${cfg.tag}>`;
+    envolvioHtml = true;
+  }
+
+  if (estilosFont.length > 0) {
+    resultado = `<span style="${estilosFont.join('; ')};">${resultado}</span>`;
+    envolvioHtml = true;
+  }
+
+  if (envolvioHtml) registrarFragmento(resultado);
+  return resultado;
+}
+
+================
+File: src/utils/index.js
+================
+export * from './font.js';
+export * from './formatearTexto.js';
+
+================
+File: src/utils/index.d.ts
+================
+export type ProveedorFuente = 'google' | 'fontshare' | 'bunny' | 'sistema' | 'local' | 'none';
+
+export interface OpcionesFont {
+  fuente?: string;
+  nombre?: string;
+  proveedor?: ProveedorFuente;
+  respaldo?: string;
+  pesos?: number[];
+  tamanio?: number | string;
+  estilo?: 'normal' | 'cursiva' | 'italic' | 'oblicua' | 'oblique' | string;
+  peso?: 'fino' | 'normal' | 'medio' | 'seminegrita' | 'negrita' | 'extranegrita' | 'bold' | 'bolder' | number | string;
+  interlineado?: number | string;
+  espaciado?: number | string;
+  color?: string;
+  decoracion?: string;
+  transformar?: string;
+  global?: boolean;
+}
+
+export interface ConfigFont {
+  readonly _cbFont: true;
+  nombre?: string;
+  proveedor?: ProveedorFuente;
+  respaldo?: string;
+  fuente?: string;
+  tamanio?: string;
+  estilo?: string;
+  peso?: string;
+  interlineado?: string;
+  espaciado?: string;
+  color?: string;
+  decoracion?: string;
+  transformar?: string;
+}
+
+export type FormatoTexto =
+  | 'mayuscula'
+  | 'minuscula'
+  | 'capitalizar'
+  | 'titulo'
+  | 'negrita'
+  | 'cursiva'
+  | 'subrayado'
+  | 'tachado'
+  | 'codigo'
+  | 'resaltado'
+  | 'pequeno'
+  | 'superindice'
+  | 'subindice'
+  | `color:${string}`
+  | `tamanio:${string}`
+  | `size:${string}`
+  | `${number}px`
+  | `fuente:${string}`
+  | `font:${string}`
+  | `estilo:${string}`
+  | `peso:${string}`
+  | ConfigFont;
+
+export interface FuncionFont {
+  (config: OpcionesFont | ConfigFont): ConfigFont;
+  (tamanio: number, fuenteOOpciones?: string | OpcionesFont, proveedorOOpciones?: ProveedorFuente | OpcionesFont): ConfigFont;
+  (nombreFuente: string, proveedorRespaldoOOpciones?: ProveedorFuente | string | OpcionesFont, respaldoOOpciones?: string | OpcionesFont): ConfigFont;
+  global(nombreFuente: string, proveedor?: ProveedorFuente, respaldo?: string, opciones?: OpcionesFont): ConfigFont;
+  cargar(nombreFuente: string, proveedor?: ProveedorFuente, pesos?: number[]): void;
+  proveedores: Record<string, (nombre: string, pesos?: number[]) => string>;
+}
+
+export const font: FuncionFont;
+
+export function cargarFuente(
+  nombreFuente: string,
+  proveedor?: ProveedorFuente,
+  pesos?: number[]
+): void;
+
+export function aplicarFontGlobal(
+  nombreFuente: string,
+  proveedor?: ProveedorFuente,
+  respaldo?: string,
+  pesos?: number[]
+): void;
+
+export function construirEstiloFont(cfg: ConfigFont | OpcionesFont): string;
+
+export function aplicarFontElemento(el: HTMLElement | null, cfg: ConfigFont | OpcionesFont | null): void;
+
+export function formatearTexto(
+  texto: string | number | null | undefined,
+  ...formatos: Array<FormatoTexto | FormatoTexto[] | false | null | undefined>
+): string;
+
+
+
+
+
+================================================================
+End of Codebase
+================================================================

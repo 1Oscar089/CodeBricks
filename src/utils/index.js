@@ -1,2 +1,2 @@
-export { font } from './font.js';
-export { formatearTexto } from './formatearTexto.js';
+export * from './font.js';
+export * from './formatearTexto.js';

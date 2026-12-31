@@ -1,103 +1,88 @@
-# 🧱 CodeBricks
+# CodeBricks
 
-> Una librería modular de componentes UI y utilidades diseñada para clases, tareas, exámenes y desarrolladores. Ligera, rápida y sin dependencias externas.
-
-[![npm version](https://img.shields.io/npm/v/@1oscar089/codebricks.svg)](https://www.npmjs.com/package/@1oscar089/codebricks)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-
-## ✨ Características
-
-- **Ultraligera:** Sin dependencias en tiempo de ejecución, construida con Vanilla JS.
-- **Modular:** Construye documentos educativos por piezas (`Lienzo`, `Encabezado`, `Titulo`, `Subtitulo`, `Seccion`, `Separador`).
-- **Universal:** Disponible como ESM (`dist/index.js`, `dist/utils/index.js`) y UMD (`dist/codebricks.umd.js` bajo `window.CodeBricks`).
-- **Tipado:** Incluye declaraciones en TypeScript (`src/index.d.ts` y `src/utils/index.d.ts`).
-- **Enfocada en el aula:** Pensada para clases, tareas y exámenes con control de puntaje.
+Framework educativo modular con estética retro, diseñado bajo un patrón **container-first** e **inyección de componentes (Render Props)**. Cada componente recibe su propio contenedor como primer argumento y delega estilos, textos, validaciones y notificaciones a funciones inyectables para un control total del DOM y la composición.
 
 ---
 
-## 📦 Instalación
+## Principios de Arquitectura
 
-### Usando NPM
-```bash
-npm install @1oscar089/codebricks
-```
-
-### Usando CDN
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@latest/dist/codebricks.css">
-<script src="https://cdn.jsdelivr.net/npm/@1oscar089/codebricks@latest/dist/codebricks.umd.js"></script>
-```
+- **Container-first:** Todas las funciones de UI reciben `contenedor` como primer argumento (`Boton(contenedor, opciones)`, `Input(contenedor, opciones)`, `Auth(contenedor, opciones)`, etc.).
+- **Cero `innerHTML` forzado para UI:** Los componentes que combinan íconos y texto (como `Boton`) crean y gestionan nodos DOM separados, evitando romper `formatearTexto`.
+- **`formatearTexto` universal:** Todos los módulos que renderizan texto aceptan `formatearTexto` como opción para transformar o escapar cadenas de manera uniforme.
+- **Inyección de dependencias:** La lógica (como `Auth`) no acopla reglas de negocio ni estilos de otros módulos; todo se controla desde funciones inyectadas (`validarCorreo`, `renderNotificacion`, `renderCamposRegistro`, `renderGrupoBotones`, etc.).
 
 ---
 
-## 🚀 Uso Básico
+## Estructura del Proyecto
 
-```js
-import {
-  font,
-  Lienzo,
-  Encabezado,
-  Titulo,
-  Subtitulo,
-  Seccion,
-  Separador,
-  formatearTexto,
-} from '@1oscar089/codebricks';
-import '@1oscar089/codebricks/style.css';
-
-font('Lora', 'google', 'serif');
-
-const lienzo = Lienzo({ id: 'u1-c1-l1', tipo: 'clase' });
-const encabezado = Encabezado(lienzo.contenedor, lienzo.obtenerPuntaje());
-
-lienzo.onPuntajeChange((nuevoPuntaje) => {
-  encabezado.actualizarPuntaje(nuevoPuntaje);
-});
-
-Titulo(lienzo.contenedor, 'Mi primer título', { color: 'oklch(0.5 0.3 170)' });
-Subtitulo(lienzo.contenedor, { tamanio: 2, texto: 'Introducción' });
-Separador(lienzo.contenedor, 90, { color: 'red' });
-
-const [izq, der] = Seccion(lienzo.contenedor, 4, 2, [
-  { fondo: '#f8fafc', borde: '#cbd5e1', relleno: '12px' },
-  { fondo: '#ecfdf5', borde: '#10b981', relleno: '12px' },
-], 1);
-
-izq.innerHTML = formatearTexto('concepto clave', 'negrita', 'subrayado');
-der.textContent = 'Actividad práctica';
+```text
+src/
+├── index.js                 # Exportaciones principales (re-exporta módulos)
+├── documento/
+│   ├── Titulo.js
+│   ├── Subtitulo.js
+│   └── Parrafo.js
+├── formularios/
+│   ├── Label.js             # Etiquetas conectadas por for/id con alineación
+│   └── Input.js             # Inputs con label en 4 posiciones y ojito para password
+├── ui/
+│   ├── index.js
+│   ├── Boton.js             # Botón con estados, ícono nativo y caché DOM
+│   ├── GrupoBotones.js      # Agrupador con gap o unidos (ideal para toggles)
+│   └── NotificacionPush.js  # Toasts en 9 zonas de la ventana
+├── iconos/
+│   └── index.js
+└── firebase/
+    ├── index.js
+    ├── initFirebase.js
+    ├── validarDominio.js    # Validador exportable de dominios de correo
+    └── Auth.js              # Pantalla completa de autenticación desacoplada
 ```
 
 ---
 
-## 📚 Documentación de la API
+## Componentes Principales
 
-### 🧩 Documento (UI)
-Importación principal: `import { ... } from '@1oscar089/codebricks'`
+### `Label(contenedor, texto, opciones)`
+Etiqueta accesible conectada a un `Input` mediante `forId` o `api.conectarCon(id)`.
+- Soporta `requerido`, `color`, `tamanio`, `negrita`, `alineacion` (`'left' | 'center' | 'right'`) y `formatearTexto`.
 
-- **`Lienzo({ contenedor, tipo, id, permitirMultiples })`**: Crea el contenedor base (`clase`, `tarea` o `examen`) y expone `contenedor`, `tipo`, `id`, `obtenerPuntaje()`, `sumarPuntaje(puntos)`, `establecerPuntaje(puntos)`, `onPuntajeChange(fn)` y `destruir()`.
-- **`Encabezado(contenedor, puntaje, color)`**: Renderiza una barra superior pegajosa (`sticky`) con el puntaje y devuelve `{ elemento, actualizarPuntaje, actualizarColor }`.
-- **`Titulo(contenedor, texto, { posicion, color })`**: Inserta el título principal con soporte para `left`, `right`, `center` y `justify`.
-- **`Subtitulo(contenedor, { tamanio, texto, color })`**: Inserta un subtítulo de escala `1` a `5` y devuelve el contador acumulado de llamadas.
-- **`Seccion(contenedor, internas, visibles, estilos, ...medidas)`**: Divide una fila en columnas flexibles responsivas con soporte de estilos por fila o por columna (`fondo`, `borde`, `anchoBorde`, `estiloBorde`, `radio`, `relleno`).
-- **`Separador(contenedor, ancho, { color, alto })`**: Dibuja una línea divisoria con degradado porcentual (`0` a `100`).
+### `Input(contenedor, opciones)`
+Campo de formulario reutilizable (`text`, `email`, `password`, `date`, `number`, `select`, `textarea`, `checkbox`).
+- **Posición del label:** `posicionEtiqueta`: `'arriba' | 'abajo' | 'izquierda' | 'derecha'`, con `anchoEtiqueta` y `alineacionEtiqueta`.
+- **Contraseña:** botón de mostrar/ocultar (`mostrarOjito: true`).
+- **Métodos:** `obtenerValor()` y `establecerValor(val)`.
 
-### ⚙️ Utilidades
-Importación secundaria: `import { ... } from '@1oscar089/codebricks/utils'`
+### `Boton(contenedor, opciones)`
+Botón 100% personalizable sin necesidad de armar HTML manual.
+- **Ícono nativo:** `icono` (nombre de `Icono()`, SVG o `HTMLElement`), `posicionIcono` (`'izquierda' | 'derecha' | 'arriba' | 'abajo'`), `tamanoIcono`, `colorIcono` y `gap`.
+- **Estados:** `estados: { normal, hover, activo, disabled, seleccionado }`. Solo se aplican los estados declarados. Cada estado puede modificar **estilos y `texto` / `icono`**.
+- **Área de clic confiable:** Los hijos tienen `pointer-events: none` y caché interna para no recrear nodos en `mouseenter`/`mousedown`/`mouseup`.
+- **Métodos:** `establecerTexto()`, `establecerIcono()`, `seleccionar()`, `estaSeleccionado()`, `deshabilitar()`, `habilitar()`.
 
-- **`font(nombreFuente, proveedor, respaldo)`**: Carga fuentes dinámicas desde `google`, `fontshare`, `bunny` o `sistema` y aplica el `font-family` al `body`.
-- **`formatearTexto(texto, ...formatos)`**: Escapa HTML de entrada y aplica transformaciones (`mayuscula`, `minuscula`, `capitalizar`, `titulo`) y estilos (`negrita`, `italica`, `subrayado`, `tachado`, `subrayadoDoble`, `superindice`, `subindice`, `resaltado`, `monoespacio`).
+### `GrupoBotones(contenedor, opciones)`
+Construye grupos de botones reutilizando `Boton()`.
+- **Layout:** `orientacion` (`'horizontal' | 'vertical'`), `gap` o `unidos: true` (colapsa bordes dobles), `expandir`.
+- **Selección:** `'ninguna' | 'unica' | 'multiple'` con `valorInicial` y `alCambiar(valor, def, apiGrupo)`.
+
+### `notificacionPush(contenedor, opciones)` *(alias: `Toast`)*
+Sistema de notificaciones temporales en **9 zonas** de la ventana:
+- `superior-izquierda`, `superior-centro`, `superior-derecha`
+- `medio-izquierda`, `medio-centro`, `medio-derecha`
+- `inferior-izquierda`, `inferior-centro`, `inferior-derecha`
+
+Permite controlar `sombra`, `ancho`, `anchoMinimo`, `anchoMaximo`, `alto`, `relleno`, `borde`, `radio`, `duracion`, `tipoTexto` (`'parrafo' | 'subtitulo'`), `renderTexto`, `renderSubtitulo` y `formatearTexto`.
 
 ---
 
-## 🛠️ Desarrollo Local
+## Firebase y Autenticación
 
-```bash
-git clone git@github.com:1Oscar089/CodeBricks.git
-cd CodeBricks
-npm install
-npm run dev
-npm run build
-```
+### `validarDominio(correo, dominiosPermitidos, mensajeError)`
+Función exportable para restringir el acceso a dominios específicos (ej. `['gmail.com', 'edu.sv']`). Devuelve `{ valido, dominio, mensaje }`.
 
-## 📄 Licencia
-MIT © 2026 Oscar.
+### `Auth(contenedor, opciones)`
+Pantalla de autenticación desacoplada (Correo + Contraseña y Google):
+- **`validarCorreo(correo)`:** Función inyectada para validar antes de enviar o después de Google (si falla en Google, ejecuta `signOut`).
+- **`componentes.renderGrupoBotones`:** Reemplaza el toggle manual entre `ingresar` y `registrarse`.
+- **`componentes.renderCamposRegistro`:** Permite declarar los campos extra directamente con `Label()` e `Input()`, devolviendo sus APIs para validación y recolección al registrarse.
+- **`componentes.renderNotificacion`:** Conecta con `notificacionPush` con la configuración visual deseada.
