@@ -1,19 +1,230 @@
-name: Publish to npm
+name: Publish npm
 
 on:
   push:
     tags:
-      - 'v*' # Se dispara con cualquier tag que empiece por v (ej. v1.0.2 o v1.0.2-beta.0)
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Tipo de bump (vacío = publicar versión actual de package.json)'
+        required: false
+        type: choice
+        default: ''
+        options:
+          - ''
+          - patch
+          - minor
+          - major
+          - prepatch
+          - preminor
+          - premajor
+          - prerelease
+      preid:
+        description: 'Identificador prerelease (alpha / beta / rc / canary). Solo con bump pre*'
+        required: false
+        default: 'beta'
+      npm_tag:
+        description: 'Tag npm (solo si bump está vacío)'
+        required: false
+        default: 'latest'
+        type: choice
+        options:
+          - latest
+          - next
+          - beta
+          - alpha
+          - canary
+      dry_run:
+        description: 'Dry run (no publica, solo build + npm pack)'
+        required: false
+        type: boolean
+        default: false
 
 jobs:
+  # ═══════════════════════════════════════════════════════════
+  # JOB 1: Validar configuración del proyecto antes de publicar
+  # ═══════════════════════════════════════════════════════════
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.vers.outputs.version }}
+      npm_tag: ${{ steps.vers.outputs.npm_tag }}
+      is_prerelease: ${{ steps.vers.outputs.is_prerelease }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validar package.json
+        run: |
+          node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const errores = [];
+            const avisos = [];
+
+            if (!pkg.name) errores.push("falta \"name\"");
+            if (!pkg.version) errores.push("falta \"version\"");
+            if (!pkg.main && !pkg.module && !pkg.exports)
+              errores.push("falta \"main\", \"module\" o \"exports\"");
+            if (!pkg.files || pkg.files.length === 0)
+              errores.push("falta \"files\" (npm empaquetará todo si no se define)");
+            if (!pkg.license) avisos.push("falta \"license\"");
+            if (!pkg.description) avisos.push("falta \"description\"");
+            if (!pkg.author) avisos.push("falta \"author\"");
+            if (!pkg.repository && !pkg.homepage)
+              avisos.push("falta \"repository\" o \"homepage\"");
+            if (!pkg.keywords || pkg.keywords.length === 0)
+              avisos.push("falta \"keywords\"");
+            if (!pkg.engines) avisos.push("falta \"engines\" (recomendado: node >=18)");
+            if (!pkg.scripts || !pkg.scripts.build)
+              errores.push("falta \"scripts.build\"");
+
+            avisos.forEach(a => console.log("⚠️  " + a));
+            if (errores.length) {
+              errores.forEach(e => console.error("❌ " + e));
+              process.exit(1);
+            }
+            console.log("✓ package.json válido:", pkg.name + "@" + pkg.version);
+          '
+
+      - name: Validar vite.config
+        run: |
+          VITE_CFG=""
+          for f in vite.config.js vite.config.ts vite.config.mjs vite.config.cjs; do
+            if [ -f "$f" ]; then VITE_CFG="$f"; break; fi
+          done
+
+          if [ -z "$VITE_CFG" ]; then
+            echo "❌ No se encontró vite.config.(js|ts|mjs|cjs)"
+            echo ""
+            echo "Ejemplo mínimo:"
+            echo ""
+            echo "  import { defineConfig } from 'vite';"
+            echo "  import { resolve } from 'path';"
+            echo "  export default defineConfig({"
+            echo "    build: {"
+            echo "      lib: { entry: resolve(__dirname, 'src/index.js'), name: 'CodeBricks', formats: ['es','cjs'] },"
+            echo "    }"
+            echo "  });"
+            exit 1
+          fi
+          echo "✓ vite.config encontrado: $VITE_CFG"
+
+          if ! grep -q "build" "$VITE_CFG"; then
+            echo "❌ vite.config no parece tener sección 'build'"
+            exit 1
+          fi
+          if ! grep -q "lib" "$VITE_CFG"; then
+            echo "⚠️  vite.config no tiene 'build.lib' — verifica que sea una librería"
+          fi
+          echo "✓ vite.config tiene build.lib"
+
+      # ─────────────────────────────────────────────
+      # Determinar versión y tag npm
+      # ─────────────────────────────────────────────
+      - name: Determinar versión y tag npm
+        id: vers
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Caso 1: push de tag v*
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/v}"
+            echo "Origen: tag git v$TAG"
+            echo "version=$TAG" >> "$GITHUB_OUTPUT"
+
+            case "$TAG" in
+              *-alpha*)  NPM_TAG=alpha;  IS_PRE=true  ;;
+              *-beta*)   NPM_TAG=beta;   IS_PRE=true  ;;
+              *-rc*)     NPM_TAG=next;   IS_PRE=true  ;;
+              *-canary*) NPM_TAG=canary; IS_PRE=true  ;;
+              *-*)       NPM_TAG=next;   IS_PRE=true  ;;  # cualquier otro prerelease
+              *)         NPM_TAG=latest; IS_PRE=false ;;
+            esac
+
+            echo "npm_tag=$NPM_TAG" >> "$GITHUB_OUTPUT"
+            echo "is_prerelease=$IS_PRE" >> "$GITHUB_OUTPUT"
+            echo "→ npm tag: $NPM_TAG (prerelease: $IS_PRE)"
+            exit 0
+          fi
+
+          # Caso 2: workflow_dispatch con bump
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && -n "${{ github.event.inputs.bump }}" ]]; then
+            BUMP="${{ github.event.inputs.bump }}"
+            PREID="${{ github.event.inputs.preid }}"
+            echo "Origen: workflow_dispatch bump=$BUMP preid=$PREID"
+
+            if [[ "$BUMP" == pre* ]]; then
+              npm version "$BUMP" --preid="$PREID" --no-git-tag-version
+              IS_PRE=true
+              case "$PREID" in
+                alpha)  NPM_TAG=alpha  ;;
+                beta)   NPM_TAG=beta   ;;
+                rc)     NPM_TAG=next   ;;
+                canary) NPM_TAG=canary ;;
+                *)      NPM_TAG=next   ;;
+              esac
+            else
+              npm version "$BUMP" --no-git-tag-version
+              IS_PRE=false
+              NPM_TAG=latest
+            fi
+
+            NEW_V=$(node -p "require('./package.json').version")
+            echo "version=$NEW_V" >> "$GITHUB_OUTPUT"
+            echo "npm_tag=$NPM_TAG" >> "$GITHUB_OUTPUT"
+            echo "is_prerelease=$IS_PRE" >> "$GITHUB_OUTPUT"
+            echo "→ versión nueva: $NEW_V, npm tag: $NPM_TAG"
+            exit 0
+          fi
+
+          # Caso 3: workflow_dispatch sin bump → usar versión actual
+          CURRENT=$(node -p "require('./package.json').version")
+          NPM_TAG="${{ github.event.inputs.npm_tag || 'latest' }}"
+          echo "Origen: workflow_dispatch sin bump → versión actual $CURRENT, tag $NPM_TAG"
+          echo "version=$CURRENT" >> "$GITHUB_OUTPUT"
+          echo "npm_tag=$NPM_TAG" >> "$GITHUB_OUTPUT"
+          if [[ "$NPM_TAG" == "latest" ]]; then
+            echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_prerelease=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verificar versión en npm (evitar duplicados)
+        run: |
+          V="${{ steps.vers.outputs.version }}"
+          NOMBRE=$(node -p "require('./package.json').name")
+          echo "Buscando $NOMBRE@$V en npm..."
+          if npm view "${NOMBRE}@${V}" version 2>/dev/null; then
+            echo "❌ La versión ${NOMBRE}@${V} YA existe en npm. Abortando."
+            exit 1
+          fi
+          echo "✓ Versión disponible en npm"
+
+  # ═══════════════════════════════════════════════════════════
+  # JOB 2: Build + Publicar
+  # ═══════════════════════════════════════════════════════════
   publish:
+    needs: validate
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -21,20 +232,136 @@ jobs:
           node-version: '20'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Cache de dependencias
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
+      - name: Instalar dependencias
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Aplicar versión del job validate
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.bump != ''
+        run: |
+          npm version "${{ needs.validate.outputs.version }}" \
+            --no-git-tag-version --allow-same-version
 
       - name: Build
         run: npm run build
 
-      - name: Publish Beta
-        if: contains(github.ref_name, '-beta')
-        run: npm publish --tag beta --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Verificar output del build
+        run: |
+          if [ ! -d dist ]; then
+            echo "❌ No existe dist/ después del build"
+            exit 1
+          fi
+          echo "✓ dist/ generado:"
+          ls -lah dist/
+          echo ""
+          echo "Tamaño total:"
+          du -sh dist/
 
-      - name: Publish Stable
-        if: "!contains(github.ref_name, '-beta')"
-        run: npm publish --access public
+      - name: Verificar contenido del paquete (npm pack --dry-run)
+        run: |
+          echo "📦 Contenido que se publicará:"
+          npm pack --dry-run 2>&1 | tail -n 40
+
+      - name: Dry run (si fue solicitado)
+        if: github.event.inputs.dry_run == 'true'
+        run: |
+          echo "🧪 DRY RUN activado — no se publica en npm"
+          npm pack
+          ls -lah *.tgz
+          exit 0
+
+      - name: Publish a npm
+        if: github.event.inputs.dry_run != 'true'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          VERSION="${{ needs.validate.outputs.version }}"
+          NPM_TAG="${{ needs.validate.outputs.npm_tag }}"
+          NOMBRE=$(node -p "require('./package.json').name")
+
+          echo "📦 Publicando ${NOMBRE}@${VERSION} con tag → ${NPM_TAG}"
+
+          if [[ "${{ needs.validate.outputs.is_prerelease }}" == "true" ]]; then
+            npm publish --tag "$NPM_TAG" --access public
+          else
+            npm publish --tag "$NPM_TAG" --access public
+          fi
+
+          echo "✅ Publicado: ${NOMBRE}@${VERSION} (tag: ${NPM_TAG})"
+
+      - name: Resumen final
+        if: github.event.inputs.dry_run != 'true'
+        run: |
+          NOMBRE=$(node -p "require('./package.json').name")
+          VERSION="${{ needs.validate.outputs.version }}"
+          NPM_TAG="${{ needs.validate.outputs.npm_tag }}"
+          {
+            echo "## 📦 Publicación exitosa"
+            echo ""
+            echo "| Campo | Valor |"
+            echo "|---|---|"
+            echo "| Paquete | \`${NOMBRE}\` |"
+            echo "| Versión | \`${VERSION}\` |"
+            echo "| Tag npm | \`${NPM_TAG}\` |"
+            echo "| Prerelease | ${{ needs.validate.outputs.is_prerelease }} |"
+            echo ""
+            echo "Instalar:"
+            echo '```bash'
+            if [[ "$NPM_TAG" == "latest" ]]; then
+              echo "npm install ${NOMBRE}"
+            else
+              echo "npm install ${NOMBRE}@${NPM_TAG}"
+            fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ═══════════════════════════════════════════════════════════
+  # JOB 3: Reporte de fallo con checklist
+  # ═══════════════════════════════════════════════════════════
+  report:
+    if: failure()
+    needs: [validate, publish]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reporte de fallo
+        run: |
+          {
+            echo "## ❌ Publish falló"
+            echo ""
+            echo "Revisa los logs arriba. Checklist de configuración:"
+            echo ""
+            echo "### package.json"
+            echo "- [ ] \`name\` definido"
+            echo "- [ ] \`version\` semver válida"
+            echo "- [ ] \`main\` / \`module\` / \`exports\` configurados"
+            echo "- [ ] \`files\` con lista blanca (ej. [\"dist\", \"src\", \"README.md\"])"
+            echo "- [ ] \`license\`, \`description\`, \`author\`, \`repository\`, \`keywords\`"
+            echo "- [ ] \`engines.node\` (recomendado \">=18\")"
+            echo "- [ ] \`scripts.build\` funcional"
+            echo ""
+            echo "### vite.config.(js|ts|mjs)"
+            echo "- [ ] \`build.lib.entry\` apunta a \`src/index.js\`"
+            echo "- [ ] \`build.lib.name\` definido (ej. 'CodeBricks')"
+            echo "- [ ] \`build.lib.formats\` incluye \`['es','cjs']\`"
+            echo "- [ ] \`rollupOptions.external\` si hay peer deps"
+            echo ""
+            echo "### Secrets"
+            echo "- [ ] \`NPM_TOKEN\` existe en Settings → Secrets → Actions"
+            echo "- [ ] El token es *Granular Access Token* con permiso *read/write* en el paquete"
+            echo "- [ ] Si el paquete es nuevo (no existe aún en npm), el token necesita permiso de creación"
+            echo ""
+            echo "### Versión"
+            echo "- [ ] La versión NO existe ya en npm (el job \`validate\` lo verifica)"
+          } >> "$GITHUB_STEP_SUMMARY"

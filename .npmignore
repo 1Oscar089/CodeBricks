@@ -1,0 +1,25 @@
+# Aunque `package.json` tiene `files` (whitelist), esto sirve si algún día
+# quitas `files`. La whitelist siempre gana, pero no estorba.
+
+.github/
+.vscode/
+.idea/
+demo/
+ejemplos/
+tests/
+__tests__/
+*.test.js
+*.spec.js
+*.md
+!README.md
+!LICENSE
+.gitignore
+.eslintrc*
+.prettierrc*
+vite.config.*
+tsconfig*.json
+*.tgz
+*.log
+coverage/
+.nyc_output/
+node_modules/

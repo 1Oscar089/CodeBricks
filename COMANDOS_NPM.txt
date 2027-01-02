@@ -1,0 +1,271 @@
+
+---
+
+## `COMANDOS_NPM.txt`
+
+```text
+================================================================================
+COMANDOS PARA PUBLICAR CODEBRICKS EN NPM
+================================================================================
+
+Todos los flujos asumen:
+  - Estás en la rama `main` (o `master`) y sincronizado con el remoto.
+  - Tienes `NPM_TOKEN` configurado como secret en GitHub:
+    Settings → Secrets and variables → Actions → New repository secret
+    Nombre: NPM_TOKEN
+    Valor:  granular access token de npmjs.com con read/write sobre el paquete.
+  - El workflow `.github/workflows/publish.yml` está en el repo.
+
+================================================================================
+1. PRIMERA PUBLICACIÓN (bootstrap del paquete en npm)
+================================================================================
+
+Opcional: publicar manualmente la primera vez para crear el paquete en npm
+(luego GitHub Actions toma el control):
+
+  npm install
+  npm run build
+  npm login                      # autenticación interactiva (solo una vez)
+  npm publish --access public    # crea el paquete en npm como 0.1.0
+
+Después de esto, ya puedes usar tags y el workflow.
+
+================================================================================
+2. PUBLICAR VERSIÓN ESTABLE (major / minor / patch)
+================================================================================
+
+Opción A — desde tu máquina (recomendado):
+
+  # patch: 0.1.0 → 0.1.1
+  npm run release:patch
+  # equivale a: npm version patch && git push --follow-tags
+
+  # minor: 0.1.0 → 0.2.0
+  npm run release:minor
+
+  # major: 0.1.0 → 1.0.0
+  npm run release:major
+
+Esto:
+  1. Bumpea `version` en package.json.
+  2. Crea commit "chore: release vX.Y.Z".
+  3. Crea tag git `vX.Y.Z`.
+  4. Hace push del commit + tag.
+  5. GitHub Actions detecta el tag `v*` → publica con tag npm `latest`.
+
+Opción B — directo con npm (equivalente):
+
+  npm version patch              # → 0.1.1 + tag v0.1.1
+  npm version minor              # → 0.2.0 + tag v0.2.0
+  npm version major              # → 1.0.0 + tag v1.0.0
+  git push --follow-tags
+
+Opción C — sin tag git (solo publicar lo que ya está en package.json):
+
+  # desde GitHub → Actions → "Publish npm" → Run workflow
+  # bump: (vacío)
+  # npm_tag: latest
+  # dry_run: false
+
+Opción D — bump remoto desde GitHub Actions:
+
+  # Actions → "Publish npm" → Run workflow
+  # bump: patch | minor | major
+  # npm_tag: latest
+  # dry_run: false
+
+================================================================================
+3. PUBLICAR PRERELEASE (alpha / beta / rc)
+================================================================================
+
+Los prerelease SIEMPRE llevan un sufijo en la versión:
+
+  alpha → 1.0.0-alpha.0, 1.0.0-alpha.1, ...
+  beta  → 1.0.0-beta.0,  1.0.0-beta.1,  ...
+  rc    → 1.0.0-rc.0,    1.0.0-rc.1,    ...
+
+Y en npm se publican con TAG distinto de `latest` (para no contaminar a
+quienes instalan `npm install codebricks`):
+
+  alpha → tag npm: `alpha`
+  beta  → tag npm: `beta`
+  rc    → tag npm: `next`     (npm no permite tag `rc` en muchas configs)
+
+──────────────────────────────────────────────
+3.1 Crear el PRIMER prerelease de una versión próxima
+──────────────────────────────────────────────
+
+  # A partir de la última versión estable (ej. 1.0.0):
+  npm run release:first-alpha   # → 1.0.1-alpha.0
+  npm run release:first-beta    # → 1.0.1-beta.0
+  npm run release:first-rc      # → 1.0.1-rc.0
+
+Equivalente manual:
+  npm version prepatch --preid=alpha && git push --follow-tags
+  npm version preminor --preid=beta  && git push --follow-tags
+  npm version premajor --preid=rc    && git push --follow-tags
+
+──────────────────────────────────────────────
+3.2 Incrementar el número de prerelease
+──────────────────────────────────────────────
+
+  # Desde 1.0.1-alpha.0 → 1.0.1-alpha.1:
+  npm run release:alpha   # → 1.0.1-alpha.1
+  npm run release:beta    # → 1.0.1-beta.0 (o bump si ya era beta)
+  npm run release:rc      # → 1.0.1-rc.0
+
+Equivalente manual:
+  npm version prerelease --preid=alpha && git push --follow-tags
+  npm version prerelease --preid=beta  && git push --follow-tags
+  npm version prerelease --preid=rc    && git push --follow-tags
+
+──────────────────────────────────────────────
+3.3 Promover un prerelease a estable
+──────────────────────────────────────────────
+
+  # Desde 1.0.1-rc.2 → 1.0.1:
+  npm version patch && git push --follow-tags
+  # o si es la primera estable de la línea:
+  npm version minor && git push --follow-tags
+
+GitHub Actions detecta el tag `v1.0.1` (sin sufijo) → publica como `latest`.
+
+──────────────────────────────────────────────
+3.4 Prerelease manual desde GitHub Actions
+──────────────────────────────────────────────
+
+  Actions → "Publish npm" → Run workflow:
+    bump:  prerelease
+    preid: alpha | beta | rc
+    dry_run: false
+
+Esto:
+  1. Aplica `npm version prerelease --preid=<preid>` en CI.
+  2. Build.
+  3. Publica con el tag correspondiente (`alpha`/`beta`/`next`).
+
+================================================================================
+4. DRY RUN (probar sin publicar)
+================================================================================
+
+  Actions → "Publish npm" → Run workflow:
+    dry_run: true
+
+Hace build + `npm pack` y muestra el contenido del tarball sin publicar.
+Útil para verificar antes de un release real.
+
+Local:
+  npm run build
+  npm run pack:check        # npm pack --dry-run
+  npm pack                  # genera codebricks-X.Y.Z.tgz para inspeccionar
+
+================================================================================
+5. INSTALAR DESDE npm SEGÚN EL TAG
+================================================================================
+
+  npm install codebricks               # tag `latest` → última estable
+  npm install codebricks@latest        # idem
+  npm install codebricks@beta          # última beta
+  npm install codebricks@alpha         # última alpha
+  npm install codebricks@next          # última rc (o lo que apunte `next`)
+  npm install codebricks@canary        # última canary
+  npm install codebricks@1.0.0         # versión exacta
+  npm install codebricks@1            # última 1.x.x
+  npm install codebricks@1.0.1-beta.2 # prerelease exacta
+
+================================================================================
+6. VER / GESTIONAR TAGS EN npm
+================================================================================
+
+  npm dist-tag ls codebricks                 # ver todos los tags
+  npm dist-tag add codebricks@1.0.0 latest   # mover `latest` a una versión
+  npm dist-tag rm  codebricks beta           # eliminar un tag
+  npm view codebricks versions               # ver todas las versiones
+  npm view codebricks@beta version           # ver qué versión es `beta`
+  npm unpublish codebricks@1.0.1-beta.0 --force  # retirar (72h límite)
+
+================================================================================
+7. SECUENCIA COMPLETA TÍPICA (nuevo release)
+================================================================================
+
+  # 1) Actualizar código en feature branch
+  git checkout -b feature/nuevo-componente
+
+  # 2) Desarrollar + commits
+  ...
+
+  # 3) Merge a main
+  git checkout main && git pull
+  git merge --no-ff feature/nuevo-componente
+
+  # 4) Prerelease para QA
+  npm run release:first-beta         # → 1.0.1-beta.0 (tag git v1.0.1-beta.0)
+  # GitHub Actions publica con tag npm `beta`.
+  # QA:
+  npm install codebricks@beta
+
+  # 5) Ajustes + nuevos prerelease
+  npm run release:beta               # → 1.0.1-beta.1
+
+  # 6) Cuando esté listo → estable
+  npm run release:patch              # → 1.0.1 (tag git v1.0.1)
+  # GitHub Actions publica con tag npm `latest`.
+
+  ================================================================================
+7.b USAR CODEBRICKS DESDE CDN (build UMD)
+================================================================================
+
+El build UMD se publica como dist/codebricks.umd.js y expone el global
+`CodeBricks`. Se sirve automáticamente por unpkg y jsdelivr gracias a los
+campos `unpkg` y `jsdelivr` en package.json.
+
+  <!-- Última versión estable -->
+  <script src="https://unpkg.com/codebricks"></script>
+
+  <!-- Última beta -->
+  <script src="https://unpkg.com/codebricks@beta"></script>
+
+  <!-- Versión exacta -->
+  <script src="https://unpkg.com/codebricks@0.1.0/dist/codebricks.umd.js"></script>
+
+  <!-- jsdelivr -->
+  <script src="https://cdn.jsdelivr.net/npm/codebricks"></script>
+
+Uso:
+  <script>
+    const { Boton, Tarjeta, PALETA } = CodeBricks;
+    Tarjeta(document.body, { titulo: 'Hola' });
+  </script>
+
+Verificar que el UMD se publicó correctamente:
+  npm view codebricks dist.unpackedSize
+  curl -sI https://unpkg.com/codebricks/dist/codebricks.umd.js | head -5
+
+================================================================================
+8. TROUBLESHOOTING RÁPIDO
+================================================================================
+
+• "403 Forbidden al publicar"
+  → NPM_TOKEN no tiene permisos sobre el paquete, o es un classic token sin
+    bypass 2FA. Usa Granular Access Token con read/write + "bypass 2FA".
+
+• "E409 Conflict - cannot publish over existing version"
+  → Esa versión ya existe en npm. Bumpea: `npm version patch`.
+  → El workflow lo detecta y falla antes de publicar.
+
+• "No se disparó el workflow"
+  → El tag debe empezar con `v` (ej. `v1.0.1`). `git push --follow-tags`
+    empuja commits + tags anotados.
+
+• "Publicó con tag equivocado"
+  → Revisa el nombre del tag git: `v1.0.1-beta.0` → npm `beta`.
+    `v1.0.1-rc.0` → npm `next`.
+    `v1.0.1` (sin sufijo) → npm `latest`.
+
+• "Quiero publicar sin pasar por Actions"
+  → `npm publish --tag beta --access public` (autenticación local con
+    `npm login`). Útil para emergencias.
+
+================================================================================
+FIN
+================================================================================

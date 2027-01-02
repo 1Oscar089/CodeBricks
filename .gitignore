@@ -1,25 +1,39 @@
 # Dependencias
 node_modules/
+.pnp/
+.pnp.js
 
-# Build (se regenera con npm run build)
+# Build
 dist/
+*.tsbuildinfo
 
 # Logs
-*.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-# Archivos del sistema
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
 .DS_Store
-Thumbs.db
 
-# Entorno
+# Env
 .env
 .env.local
 .env.*.local
 
-# Editor
-.vscode/
-.idea/
+# Vite
+.vite/
 
-# Empaquetados temporales de npm
+# npm pack tarballs
 *.tgz
+
+# Cobertura
+coverage/
+.nyc_output/

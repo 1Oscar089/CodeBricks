@@ -1,60 +1,79 @@
 {
-  "name": "@1oscar089/codebricks",
-  "version": "1.0.2-beta.5",
-  "description": "Librería modular de componentes y utilidades",
+  "name": "codebricks",
+  "version": "0.1.0",
+  "description": "Biblioteca modular de componentes UI retro/neobrutalistas, recursivos, con utilidades de DOM, estilos, texto, fechas e iconos.",
   "type": "module",
-  "main": "./dist/codebricks.umd.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "sideEffects": false,
-  "files": [
-    "dist"
-  ],
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/codebricks.umd.js"
-    },
-    "./ui": { "import": "./dist/ui/index.js" },
-    "./documento": { "import": "./dist/documento/index.js" },
-    "./formularios": { "import": "./dist/formularios/index.js" },
-    "./layouts": { "import": "./dist/layouts/index.js" },
-    "./overlays": { "import": "./dist/overlays/index.js" },
-    "./actividades": { "import": "./dist/actividades/index.js" },
-    "./consola": { "import": "./dist/consola/index.js" },
-    "./firebase": { "import": "./dist/firebase/index.js" },
-    "./seguridad": { "import": "./dist/seguridad/index.js" },
-    "./iconos": { "import": "./dist/iconos/index.js" },
-    "./utilidades": { "import": "./dist/utilidades/index.js" },
-    "./utils": {
-      "types": "./dist/utils/index.d.ts",
-      "import": "./dist/utils/index.js"
-    }
-  },
+  "main": "./dist/codebricks.cjs",
+  "module": "./dist/codebricks.js",
+  "types": "./dist/codebricks.d.ts",
   "unpkg": "./dist/codebricks.umd.js",
   "jsdelivr": "./dist/codebricks.umd.js",
+  "exports": {
+    ".": {
+      "types": "./dist/codebricks.d.ts",
+      "import": "./dist/codebricks.js",
+      "require": "./dist/codebricks.cjs",
+      "default": "./dist/codebricks.js"
+    },
+    "./utilidades": {
+      "import": "./src/utilidades/index.js",
+      "require": "./src/utilidades/index.js"
+    },
+    "./componentes": {
+      "import": "./src/componentes/index.js",
+      "require": "./src/componentes/index.js"
+    },
+    "./umd": "./dist/codebricks.umd.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --config vite.umd.config.js && node -e \"const fs=require('fs'); fs.mkdirSync('dist/utils',{recursive:true}); fs.copyFileSync('src/index.d.ts','dist/index.d.ts'); fs.copyFileSync('src/utils/index.d.ts','dist/utils/index.d.ts');\"",
-    "preview": "vite preview"
+    "build": "vite build",
+    "preview": "vite preview",
+    "pack:check": "npm pack --dry-run",
+
+    "release:patch": "npm version patch && git push --follow-tags",
+    "release:minor": "npm version minor && git push --follow-tags",
+    "release:major": "npm version major && git push --follow-tags",
+
+    "release:alpha": "npm version prerelease --preid=alpha && git push --follow-tags",
+    "release:beta": "npm version prerelease --preid=beta && git push --follow-tags",
+    "release:rc": "npm version prerelease --preid=rc && git push --follow-tags",
+
+    "release:first-alpha": "npm version prepatch --preid=alpha && git push --follow-tags",
+    "release:first-beta": "npm version prepatch --preid=beta && git push --follow-tags",
+    "release:first-rc": "npm version prepatch --preid=rc && git push --follow-tags"
   },
   "keywords": [
-    "education",
-    "ui"
+    "ui", "retro", "neobrutalism", "componentes", "codebricks",
+    "vanilla-js", "recursive", "design-system", "umd"
   ],
-  "author": "Oscar",
   "license": "MIT",
+  "author": "Tu Nombre <tu@email.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tu-usuario/codebricks.git"
+  },
+  "homepage": "https://github.com/tu-usuario/codebricks#readme",
+  "bugs": {
+    "url": "https://github.com/tu-usuario/codebricks/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "devDependencies": {
-    "firebase": "^13.5.1",
-    "vite": "^7.0.0"
-  },
-  "peerDependencies": {
-    "firebase": "^11.0.0 || ^12.0.0 || ^13.0.0"
-  },
-  "peerDependenciesMeta": {
-    "firebase": {
-      "optional": true
-    }
+    "vite": "^5.4.0"
   }
 }
